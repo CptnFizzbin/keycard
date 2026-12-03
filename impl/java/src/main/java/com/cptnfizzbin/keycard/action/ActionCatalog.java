@@ -7,8 +7,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * A {@code key -> Action} catalog. Each key is the name its Action serializes
- * as: {@link #add(Action)} keys an Action by its own name, and
+ * A {@code key -> Action} catalog. A dynamic Action serializes as its key, and
+ * an explicitly-named Action always serializes as its own name, whatever key it
+ * is registered under: {@link #add(Action)} keys an Action by its own name, and
  * {@link #add(String, Action)} gives an explicit key, which a dynamic Action
  * requires.
  */

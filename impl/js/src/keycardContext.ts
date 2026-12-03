@@ -91,7 +91,7 @@ export class KeycardContext<TOperators extends AnyOperator = never> {
     } else {
       this.assertSingleKey(source, "action")
       actions = Object.entries(source).map(([name, action]) => {
-        return { ...action, name: name }
+        return action.__dynamic ? { ...action, name: name } : action
       })
     }
 
@@ -119,7 +119,7 @@ export class KeycardContext<TOperators extends AnyOperator = never> {
     } else {
       this.assertSingleKey(source, "subject")
       subjects = Object.entries(source).map(([name, subject]) => {
-        return { ...subject, name: name }
+        return subject.__dynamic ? { ...subject, name: name } : subject
       })
     }
 

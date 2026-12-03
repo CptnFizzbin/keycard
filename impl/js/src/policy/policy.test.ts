@@ -204,6 +204,18 @@ describe("Policy: dynamic (no-name) Action/Subject resolved via a KeycardConfig 
     expect(policy.can(create, article)).toBe(true)
   })
 
+  test("an explicitly-named Action in a keyed catalog matches a rule written against its own name, not its key", () => {
+    const Actions = { Foobar: createAction("fizzbuzz") }
+    const article = createSubject("Article")
+
+    const policy = Policy.from(
+      { version: "0.1", rules: [["allow", "fizzbuzz", "Article"]] },
+      { actions: Actions },
+    )
+
+    expect(policy.can(Actions.Foobar, article)).toBe(true)
+  })
+
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#metaactions--metasubjects
   test("catalog coverage is still enforced using catalog-resolved names", () => {
     expect(() =>

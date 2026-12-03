@@ -124,9 +124,11 @@ const policy = new Policy(policyDef, config);
   **additive** to whatever `PolicyBuilder.allow`/`.deny` actually used, or
   to `meta.actions`/`meta.subjects` already on a `PolicyDefinition` a
   `Policy` is constructed from (see [Policy Definition](/docs/policy-definition)
-  for the catalog-enforcement behavior this widens); each key also becomes
-  the serialized name for its entry, which is how a dynamic (no-name)
-  `createAction()`/`createSubject()` result gets a real, stable name.
+  for the catalog-enforcement behavior this widens). A dynamic (no-name)
+  `createAction()`/`createSubject()` entry serializes as its key, which is
+  how it gets a real, stable name; an entry created with an explicit name
+  always serializes as that name, whatever its key — in
+  `{ Foobar: createAction("fizzbuzz") }` the action is `"fizzbuzz"`.
 - `operators: AnyOperator[] | OperatorCatalog` — custom operators, either
   built via `createOperator` or given as a bare `{ $name: resolver }` map
   (no `createOperator` call needed).

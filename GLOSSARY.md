@@ -21,9 +21,10 @@ specification.
   - e.g. `ToDoItem`, `Project`, ...
   - a Subject with no instance data is a **SubjectDef**; one wrapping an
     instance's Subject Claims is a **SubjectRef**
-- **Catalog** - a keyed collection of Actions or Subjects whose keys become
-  the serialized names for their entries - what lets an Action or Subject
-  be created without a name at all
+- **Catalog** - a keyed collection of Actions or Subjects; a key becomes the
+  serialized name of an entry created without a name - what lets an Action or
+  Subject be created without a name at all. An entry created with an explicit
+  name always keeps that name, whatever its key
 - **PolicyBuilder** - takes in claims, and produces a Policy or
   PolicyDefinition
 - **Rule** - a tuple of Effect, Action, Subject, and an optional Condition

@@ -119,14 +119,16 @@ describe("PolicyBuilder: dynamic (no-name) Action/Subject resolved via a Keycard
     expect(() => new PolicyBuilder({ actions: { create, submit: create } })).toThrow(PolicyArgumentError)
   })
 
-  test("an explicitly-named Action/Subject in a keyed catalog is still resolved to its catalog key", () => {
-    const create = createAction("Create")
-    const article = createSubject("Article")
+  test("an explicitly-named Action/Subject in a keyed catalog keeps its own name over its catalog key", () => {
+    const Actions = { Foobar: createAction("fizzbuzz") }
+    const Subjects = { Post: createSubject("Article") }
 
-    const def = new PolicyBuilder({ actions: { submit: create }, subjects: { post: article } }).allow(create, article)
+    const def = new PolicyBuilder({ actions: Actions, subjects: Subjects }).allow(Actions.Foobar, Subjects.Post)
       .buildDef()
 
-    expect(def.rules).toEqual([["allow", "submit", "post"]])
+    expect(def.rules).toEqual([["allow", "fizzbuzz", "Article"]])
+    expect(def.meta?.actions).toEqual(["fizzbuzz"])
+    expect(def.meta?.subjects).toEqual(["Article"])
   })
 })
 

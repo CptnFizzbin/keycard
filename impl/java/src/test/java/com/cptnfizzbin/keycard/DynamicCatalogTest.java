@@ -148,18 +148,40 @@ public class DynamicCatalogTest {
     }
 
     @Test
-    public void anExplicitlyNamedActionSubjectInAKeyedCatalogIsStillResolvedToItsCatalogKey() {
-        Action create = new Action("Create");
+    public void anExplicitlyNamedActionSubjectInAKeyedCatalogKeepsItsOwnName() {
+        Action foobar = new Action("fizzbuzz");
         Subject<?, ?> article = new Subject<>("Article");
 
         KeycardConfig config = new KeycardConfig();
-        config.actions().add("submit", create);
+        config.actions().add("Foobar", foobar);
         config.subjects().add("post", article);
 
-        PolicyDefinition def = new PolicyBuilder(config).allow(create, article).buildDef();
+        PolicyDefinition def = new PolicyBuilder(config).allow(foobar, article).buildDef();
 
-        assertEquals("submit", def.rules().get(0).action());
-        assertEquals("post", def.rules().get(0).subjectName());
+        assertEquals("fizzbuzz", def.rules().get(0).action());
+        assertEquals("Article", def.rules().get(0).subjectName());
+        assertEquals(List.of("fizzbuzz"), def.meta().actions());
+        assertEquals(List.of("Article"), def.meta().subjects());
+    }
+
+    @Test
+    public void anExplicitlyNamedActionInAKeyedCatalogMatchesARuleWrittenAgainstItsOwnName() {
+        Action foobar = new Action("fizzbuzz");
+        Subject<?, ?> article = new Subject<>("Article");
+
+        KeycardConfig config = new KeycardConfig();
+        config.actions().add("Foobar", foobar);
+
+        Policy policy = new Policy(
+            new PolicyDefinition()
+                .version(KeyCardVersion.KEYCARD_POLICY_VERSION.toString())
+                .rules(List.of(
+                    new PolicyDefinition.Rule("allow", "fizzbuzz", "Article", null)
+                )),
+            config
+        );
+
+        assertTrue(policy.can(foobar, article));
     }
 
     // --- Policy: dynamic (no-name) Action/Subject resolved via a KeycardConfig catalog ---

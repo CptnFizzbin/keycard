@@ -7,10 +7,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * A {@code key -> Subject} catalog. Each key is the name its Subject
- * serializes as: {@link #add(Subject)} keys a Subject by its own name, and
- * {@link #add(String, Subject)} gives an explicit key, which a dynamic Subject
- * requires.
+ * A {@code key -> Subject} catalog. A dynamic Subject serializes as its key,
+ * and an explicitly-named Subject always serializes as its own name, whatever
+ * key it is registered under: {@link #add(Subject)} keys a Subject by its own
+ * name, and {@link #add(String, Subject)} gives an explicit key, which a
+ * dynamic Subject requires.
  */
 public final class SubjectCatalog {
     private final Map<String, Subject<?, ?>> entries = new LinkedHashMap<>();
