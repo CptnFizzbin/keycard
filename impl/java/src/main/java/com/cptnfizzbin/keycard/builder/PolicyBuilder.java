@@ -45,8 +45,8 @@ public class PolicyBuilder {
 
     public PolicyBuilder(@NonNull KeycardConfig config) {
         this.config = config;
-        this.actionResolution = Catalog.build(config.actions().asMap(), Action::name, "action");
-        this.subjectResolution = Catalog.build(config.subjects().asMap(), Subject::name, "subject");
+        this.actionResolution = Catalog.build(config.actions().asMap(), Action::name, Action::dynamic, "action");
+        this.subjectResolution = Catalog.build(config.subjects().asMap(), Subject::name, Subject::dynamic, "subject");
     }
 
     public PolicyBuilder allow(Action action, Subject<?, ?> subject) {

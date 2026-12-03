@@ -45,8 +45,8 @@ public final class Policy {
         this.config = config;
         this.resolver = new ConditionResolver(config.operators(), config.logger());
 
-        Catalog.Resolution actions = Catalog.build(config.actions().asMap(), Action::name, "action");
-        Catalog.Resolution subjects = Catalog.build(config.subjects().asMap(), Subject::name, "subject");
+        Catalog.Resolution actions = Catalog.build(config.actions().asMap(), Action::name, Action::dynamic, "action");
+        Catalog.Resolution subjects = Catalog.build(config.subjects().asMap(), Subject::name, Subject::dynamic, "subject");
         this.actionReverseMap = actions.reverseMap();
         this.subjectReverseMap = subjects.reverseMap();
 

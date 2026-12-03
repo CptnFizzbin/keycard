@@ -8,9 +8,16 @@ import type { Subject, SubjectsRecord } from "./subject/index.ts"
 /** Config shared by `Policy` and `PolicyBuilder`, so one object can be handed to both. */
 export interface KeycardConfig<TOperators extends AnyOperator = AnyOperator> {
   /**
-   * Declared action vocabulary, additive to `meta.actions`. Each key is its
-   * entry's serialized name and always wins over the entry's own name, which
-   * is how a nameless `createAction()` gets a stable name.
+   * Declared action vocabulary, additive to `meta.actions`. An entry created
+   * with an explicit name always serializes as that name, whatever its key; a
+   * nameless `createAction()` entry serializes as its key, which is how it gets
+   * a stable name.
+   *
+   * @example
+   * const Actions = {
+   *   Foobar: createAction("fizzbuzz"), // serialized as "fizzbuzz"
+   *   Archive: createAction(),          // serialized as "Archive"
+   * }
    */
   actions?: ActionsRecord
 
