@@ -67,7 +67,19 @@ config?)`. `config` is an optional `KeycardConfig` (see below), shared with
 
 - `can(action, subject)` — check if action is allowed
 - `cannot(action, subject)` — check if action is denied
-- `require(action, subject)` — throw if not allowed (`PolicyError`)
+- `require(action, subject)` — throw a `PolicyError` with `errorType`
+  `Forbidden` if not allowed
+- `requireOrForbidden(action, subject, options?)` — throw a
+  `PolicyForbiddenError` if not allowed: the resource exists but the caller
+  lacks access. `options.errorMessage` overrides the default message.
+- `requireOrNotFound(action, subject, options?)` — throw a
+  `PolicyNotFoundError` if not allowed, so the resource appears absent rather
+  than forbidden. `options.errorMessage` overrides the default
+  `"<subject> not found"` message.
+- `filterAccessible(action, subject)` — a predicate over `subject`'s claims
+  that is `true` only when `action` is allowed on that instance, for filtering
+  an in-memory collection: `articles.filter(policy.filterAccessible(read, Article))`.
+  To filter in the data store instead, translate `getCondition` (see below).
 - `getCondition(action, subject)` — the single condition a subject instance's
   claims must satisfy for `action` to be allowed: evaluating it against
   `claims` gives the same answer as `can(action, subject.wrap(claims))`. The
@@ -87,6 +99,45 @@ non-string/`null`/`false` wildcard, a duplicate catalog entry, a
 `meta.operators` entry naming a built-in, ...), and a
 `PolicyVersionException` for a missing, non-SemVer, or unsupported
 `version`.
+
+## Composite checks
+
+When one operation spans several permissions, describe them as one
+`ComplexPolicyCheck` instead of chaining `can` calls:
+
+```typescript
+import { requirePermission, resolveComplexCheck } from "@cptn-fizzbin/keycard-js-core";
+
+// Moving a comment needs update on the comment and on the target article
+requirePermission(policy, {
+  and: [
+    [Actions.update, Subjects.comment.wrap(comment)],
+    [Actions.update, Subjects.article.wrap(target)],
+  ],
+});
+
+// Admins, or the article's owner
+const canPublish = resolveComplexCheck(policy, {
+  or: [user.isAdmin, [Actions.update, Subjects.article.wrap(article)]],
+});
+```
+
+- `ComplexPolicyCheck<TPolicy>` — a `PolicyCheck`, or `{ or: [...] }` (any
+  child passes) / `{ and: [...] }` (every child passes) of nested checks.
+- `PolicyCheck<TPolicy>` — an `[action, subject]` tuple, a `boolean`, or a
+  falsy value (which always fails), so a check can be written as
+  `isOwner && [action, subject]`.
+- `PolicyActions<TPolicy>` / `PolicySubjects<TPolicy>` — the action and
+  subject unions of a concrete `Policy` type, which the tuples are checked
+  against.
+- `resolveComplexCheck(policy, check)` — whether `check` passes.
+- `requirePermission(policy, check, options?)` — throws when `check` fails:
+  a `PolicyForbiddenError` by default, a `PolicyNotFoundError` when
+  `options.errorType` is `NotFound`, or a `PolicyError` carrying any other
+  custom `errorType`. `options.errorMessage` defaults to
+  `"Permission denied"`, and the thrown error's `check` is the failing check.
+- `requirePermissionOrForbidden(...)` / `requirePermissionOrNotFound(...)` —
+  `requirePermission` with `errorType` fixed to `Forbidden` / `NotFound`.
 
 ## Condition operators
 
@@ -220,7 +271,29 @@ Every error KeyCard throws extends `PolicyError`, so one
   value in hand. Never escapes a check: thrown from an operator's resolver
   (built-in or custom), it's logged as a warning and the condition evaluates
   to `false`. Throw it from a custom operator to get the same behavior.
+- `PolicyForbiddenError` — thrown by `requireOrForbidden()`, and by
+  `requirePermission()` by default, when the check is denied.
+- `PolicyNotFoundError` — thrown by `requireOrNotFound()`, and by
+  `requirePermission()` with `errorType: "NotFound"`, when the check is denied.
 - `PolicyError` itself — thrown by `require()` when the check is denied.
+
+An access denial carries an `errorType` — one of the `PolicyErrorType` values
+`Forbidden` or `NotFound`, or a custom string passed to `requirePermission` —
+that an error handler can map to a response status (`403`/`404`), plus the
+failing `check` when it came from a `ComplexPolicyCheck`. Errors that aren't
+denials, like `PolicyLoadException`, leave `errorType` unset.
+`isPolicyError(value)` is a type guard for `PolicyError`.
+[`@cptn-fizzbin/keycard-js-express`](./express.md)'s `keycardErrorHandler`
+does this mapping for Express apps.
+
+## Integrations
+
+- [Knex](./knex.md) — `@cptn-fizzbin/keycard-js-knex` turns a policy into a
+  Knex `where` clause.
+- [Express](./express.md) — `@cptn-fizzbin/keycard-js-express` enforces a
+  policy on Express routes and maps denials to `403`/`404`.
+- [React](./react.md) — `@cptn-fizzbin/keycard-js-react` provides a policy to
+  React components, with `Can`/`Cannot` gates and a `usePolicy` hook.
 
 ## See also
 

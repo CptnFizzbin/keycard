@@ -1,6 +1,7 @@
 import semver from "semver"
 import { describe, expect, test, vi } from "vitest"
 
+import { Policy } from "./policy.ts"
 import { createAction } from "../action/index.ts"
 import { createOperator } from "../conditions/index.ts"
 import {
@@ -12,7 +13,6 @@ import {
 } from "../errors/index.ts"
 import { createSubject } from "../subject/index.ts"
 import { KEYCARD_POLICY_VERSION } from "../version.ts"
-import { Policy } from "./policy.ts"
 
 const Delete = createAction("Delete")
 const Read = createAction("Read")

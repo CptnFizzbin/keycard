@@ -53,7 +53,7 @@ describe("createSubject()", () => {
       assigneeId: string | null
     }
 
-    const TaskSubject = createSubject<{ id: string; orgId: string; assigneeId: string | null }, [Task, Project]>({
+    const TaskSubject = createSubject<{ id: string, orgId: string, assigneeId: string | null }, [Task, Project]>({
       from: (task, project) => ({ id: task.id, orgId: project.orgId, assigneeId: task.assigneeId }),
     })
 

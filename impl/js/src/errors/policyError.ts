@@ -1,5 +1,5 @@
-import type { ComplexPolicyCheck } from "../policy/complexPolicyCheck.ts"
 import type { PolicyErrorType } from "./policyErrorType.ts"
+import type { ComplexPolicyCheck } from "../policy/complexPolicyCheck.ts"
 
 /** Optional detail attached to a denial error. */
 export interface PolicyErrorContext {

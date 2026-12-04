@@ -183,6 +183,46 @@ try {
 }
 ```
 
+To hide that a resource exists at all, throw a `PolicyNotFoundError` instead
+and map each denial's `errorType` to a status:
+
+```typescript
+import { isPolicyError, PolicyErrorType } from "@cptn-fizzbin/keycard-js-core";
+
+try {
+  policy.requireOrNotFound(Actions.read, article);
+} catch (err) {
+  if (!isPolicyError(err) || err.errorType === undefined) throw err;
+  sendError(err.errorType === PolicyErrorType.NotFound ? 404 : 403, err.message);
+}
+```
+
+### Checks spanning several subjects
+
+`requirePermission` takes one `ComplexPolicyCheck` — `[action, subject]`
+tuples, booleans, and `and`/`or` trees of them — and throws when it fails:
+
+```typescript
+import { requirePermission } from "@cptn-fizzbin/keycard-js-core";
+
+// Moving a comment needs delete on its article and create on the target one
+requirePermission(policy, {
+  and: [
+    [Actions.delete, Subjects.article.wrap(source)],
+    [Actions.create, Subjects.comment.wrap({ userId: user.id, articleId: target.id })],
+  ],
+});
+```
+
+### Filtering a list
+
+```typescript
+const editable = articles.filter(policy.filterAccessible(Actions.update, Subjects.article));
+```
+
+For a list that lives in a database, filter there instead with
+[`@cptn-fizzbin/keycard-js-knex`](./knex.md).
+
 ### Cross-language usage
 
 `PolicyDefinition`s are plain JSON, so a policy built in one language can be

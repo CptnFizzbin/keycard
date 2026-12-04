@@ -1,8 +1,5 @@
 import { describe, expect, test } from "vitest"
 
-import { createAction } from "../action/index.ts"
-import { isPolicyError, PolicyError, PolicyErrorType, PolicyForbiddenError, PolicyNotFoundError } from "../errors/index.ts"
-import { createSubject } from "../subject/index.ts"
 import type { ComplexPolicyCheck } from "./complexPolicyCheck.ts"
 import {
   requirePermission,
@@ -11,6 +8,9 @@ import {
   resolveComplexCheck,
 } from "./complexPolicyCheck.ts"
 import { Policy } from "./policy.ts"
+import { createAction } from "../action/index.ts"
+import { isPolicyError, PolicyError, PolicyErrorType, PolicyForbiddenError, PolicyNotFoundError } from "../errors/index.ts"
+import { createSubject } from "../subject/index.ts"
 
 const Read = createAction("Read")
 const Update = createAction("Update")

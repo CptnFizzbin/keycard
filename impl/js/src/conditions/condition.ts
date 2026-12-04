@@ -20,8 +20,8 @@ export type ConstantCondition =
 export type ValueCondition<TSubject, TCustom> =
   TSubject extends unknown[] ? ArrayCondition<TSubject> // must be first, as arrays are objects
     : TSubject extends object ? ObjectCondition<TSubject, TCustom>
-    : TSubject extends PrimitiveValue ? PrimitiveCondition<TSubject>
-    : never
+      : TSubject extends PrimitiveValue ? PrimitiveCondition<TSubject>
+        : never
 
 export type ArrayCondition<TSubject extends unknown[]> =
   | { $has: TSubject[number] }
@@ -59,7 +59,7 @@ export type FieldLeafCondition<TSubject> =
     : TSubject extends PrimitiveValue ? PrimitiveCondition<TSubject>
     // an object-typed field value can no longer narrow further, but
     // equality against the whole value is still meaningful
-    : { $eq: TSubject } | { $ne: TSubject }
+      : { $eq: TSubject } | { $ne: TSubject }
 
 export type PrimitiveValue = number | string | boolean | null | undefined
 
@@ -70,7 +70,7 @@ export type PrimitiveCondition<TSubject extends PrimitiveValue> =
   | (
   TSubject extends number ? NumberCondition
     : TSubject extends string ? StringCondition
-    : never
+      : never
   )
 
 export type NumberCondition =

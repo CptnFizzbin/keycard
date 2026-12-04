@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest"
 
+import { PolicyBuilder } from "./policyBuilder.ts"
 import { createAction } from "../action/index.ts"
 import { createOperator } from "../conditions/index.ts"
 import { PolicyArgumentError } from "../errors/index.ts"
 import { Policy } from "../policy/index.ts"
 import { createSubject } from "../subject/index.ts"
-import { PolicyBuilder } from "./policyBuilder.ts"
 
 describe("PolicyBuilder: meta.actions/subjects/operators are derived from usage", () => {
   test("buildDef() derives actions/subjects/operators from what was actually used", () => {
@@ -34,9 +34,9 @@ describe("PolicyBuilder: meta.actions/subjects/operators are derived from usage"
 
   test("the config constructor declares just the tokens requested", () => {
     const policy = new PolicyBuilder({ anyAction: "*", anySubject: null })
-    .allow(createAction("*"), createSubject("Article"))
-    .allow(createAction("Read"), createSubject("*"))
-    .build()
+      .allow(createAction("*"), createSubject("Article"))
+      .allow(createAction("Read"), createSubject("*"))
+      .build()
 
     expect(policy.can(createAction("AnythingGoes"), createSubject("Article"))).toBe(true)
 
@@ -65,9 +65,9 @@ describe("PolicyBuilder: meta.actions/subjects/operators are derived from usage"
   })
 
   test("KeycardConfig.actions/subjects are folded into meta.actions/meta.subjects alongside what usage derives", () => {
-    const def = new PolicyBuilder({ 
-      actions: { Delete: createAction("Delete") }, 
-      subjects: { Comment: createSubject("Comment") } 
+    const def = new PolicyBuilder({
+      actions: { Delete: createAction("Delete") },
+      subjects: { Comment: createSubject("Comment") },
     })
       .allow(createAction("Read"), createSubject("Article"))
       .buildDef()
@@ -154,7 +154,7 @@ describe("PolicyBuilder: emitMeta", () => {
     () => {
       const def = new PolicyBuilder({ emitMeta: false, anyAction: "*" })
         .allow(createAction("Read"), createSubject("Article"))
-	.buildDef()
+        .buildDef()
 
       expect(def.meta?.actions).toBeUndefined()
       expect(def.meta?.subjects).toBeUndefined()
