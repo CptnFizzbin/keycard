@@ -69,6 +69,16 @@ const IMPLS: Impl[] = [
     label: "@cptn-fizzbin/keycard-js-knex (JS Knex integration, published to npm)",
     tagName: "js-knex",
   },
+  {
+    dir: "impl/js-express",
+    label: "@cptn-fizzbin/keycard-js-express (JS Express integration, published to npm)",
+    tagName: "js-express",
+  },
+  {
+    dir: "impl/js-react",
+    label: "@cptn-fizzbin/keycard-js-react (JS React integration, published to npm)",
+    tagName: "js-react",
+  },
 ]
 
 function versionOf(impl: Impl): string {

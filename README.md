@@ -55,6 +55,8 @@ independently on its own version number.
 |------------|-------------------------------------------------------------------|---------------|
 | JavaScript | [`@cptn-fizzbin/keycard-js-core`](https://www.npmjs.com/package/@cptn-fizzbin/keycard-js-core) (npm) | [`impl/js`](impl/js)     |
 | JavaScript (Knex) | `@cptn-fizzbin/keycard-js-knex` (npm) - translates policies into Knex `where` clauses | [`impl/js-knex`](impl/js-knex) |
+| JavaScript (Express) | `@cptn-fizzbin/keycard-js-express` (npm) - middleware that enforces policies on Express routes | [`impl/js-express`](impl/js-express) |
+| JavaScript (React) | `@cptn-fizzbin/keycard-js-react` (npm) - `Can` / `Cannot` components and a `usePolicy` hook | [`impl/js-react`](impl/js-react) |
 | Java       | `com.cptnfizzbin:keycard` (Maven Central)                          | [`impl/java`](impl/java) |
 | C#         | `CptnFizzbin.Keycard` (NuGet, not yet published), plus `.Json` and `.Yaml` format packages | [`impl/dotnet`](impl/dotnet) |
 

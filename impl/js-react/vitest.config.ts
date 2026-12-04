@@ -7,7 +7,6 @@ export default defineConfig({
   test: {
     environment: "happy-dom",
     passWithNoTests: true,
-
     setupFiles: [
       path.resolve(import.meta.dirname, "./vitest.setup.ts"),
     ],
