@@ -32,6 +32,14 @@ export interface KeycardConfig<TOperators extends AnyOperator = AnyOperator> {
    * `PolicyBuilder`'s built `meta.anyAction` comes out undeclared too (the
    * `"_ANY_"` default then applies). An explicit `null` or `false` disables
    * the action wildcard entirely, distinct from leaving this unset.
+   *
+   * A string is the token itself; an Action is the name it serializes as, so a
+   * nameless `createAction()` must also be registered in `actions`, whose key
+   * then names the token.
+   *
+   * @example
+   * const Actions = { ANY: createAction(), Read: createAction() }
+   * new PolicyBuilder({ actions: Actions, anyAction: Actions.ANY }) // token "ANY"
    */
   anyAction?: Action | string | false | null
 

@@ -38,8 +38,8 @@ export class KeycardContext<TOperators extends AnyOperator = never> {
     this.subjects = this.buildSubjectsCatalog(merged.subjects ?? [], merged.anySubject)
     this.operators = this.buildOperatorsCatalog(merged.operators ?? [])
 
-    this.anyAction = KeycardContext.wildcardName(merged.anyAction)
-    this.anySubject = KeycardContext.wildcardName(merged.anySubject)
+    this.anyAction = KeycardContext.wildcardName(merged.anyAction, this.actions, "anyAction", "Action", "actions")
+    this.anySubject = KeycardContext.wildcardName(merged.anySubject, this.subjects, "anySubject", "Subject", "subjects")
   }
 
   public static from(config: KeycardContext | KeycardConfig<AnyOperator> = {}) {
@@ -47,10 +47,27 @@ export class KeycardContext<TOperators extends AnyOperator = never> {
     return new KeycardContext(config)
   }
 
-  private static wildcardName(wildcard: { name: string } | string | false | null | undefined): string | false | null {
+  private static wildcardName(
+    wildcard: { id: string, name: string, __dynamic?: true } | string | false | null | undefined,
+    catalog: Catalog<{ id: string, name: string }>,
+    option: string,
+    kind: string,
+    catalogName: string,
+  ): string | false | null {
     if (wildcard === null || wildcard === false) return wildcard
     if (wildcard === undefined) return DEFAULT_WILDCARD
-    return typeof wildcard === "string" ? wildcard : wildcard.name
+    if (typeof wildcard === "string") return wildcard
+    if (!wildcard.__dynamic) return wildcard.name
+
+    // A dynamic wildcard's own name is a random id; rules name it by its
+    // catalog key, so the token must be that key for them to match (#66).
+    const registered = catalog.get(wildcard.id)
+    if (!registered) {
+      throw new PolicyArgumentError(
+        `KeycardConfig.${option}: this ${kind} was created via create${kind}() with no name and must be registered as a catalog value in KeycardConfig.${catalogName} so its catalog key can name the wildcard token.`,
+      )
+    }
+    return registered.name
   }
 
   public static default() {

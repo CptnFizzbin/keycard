@@ -183,7 +183,11 @@ vocabulary (`actions: ActionCatalog`, `subjects: SubjectCatalog` - keyed
 `Record<string, Action | Subject>` catalogs, additive to `meta.actions`/
 `meta.subjects`), custom operators (`operators: AnyOperator[] |
 OperatorCatalog`, either built via `createOperator` or a bare
-`{ $name: resolver }` map), the wildcard tokens (`anyAction`, `anySubject`), a `logger` for diagnostics,
+`{ $name: resolver }` map), the wildcard tokens (`anyAction`, `anySubject` - a token string such as
+`"_ANY_"`, an `Action`/`Subject` standing for the name it serializes as, or
+`null`/`false` to disable; a nameless `createAction()`/`createSubject()` used
+here must also be registered in `actions`/`subjects`, and its catalog key
+becomes the token), a `logger` for diagnostics,
 and field mappers a policy needs, built once instead of kept in sync by
 hand. `emitMeta` (default `true`) gates eager catalog/operator validation
 at construction, plus the diagnostic `meta.actions`/`meta.subjects`/

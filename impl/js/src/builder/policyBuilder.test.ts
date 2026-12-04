@@ -62,6 +62,27 @@ describe("PolicyBuilder: meta.actions/subjects/operators are derived from usage"
     expect(policy.can(createAction("Anything"), createSubject("Anything"))).toBe(true)
   })
 
+  test("accepts a dynamic Action/Subject registered in the catalogs as the wildcard, named by its catalog key", () => {
+    const Action = { ANY: createAction(), Create: createAction() }
+    const Subject = { ANY: createSubject(), Skill: createSubject<{ id: string }>() }
+    const config = { actions: Action, subjects: Subject, anyAction: Action.ANY, anySubject: Subject.ANY }
+
+    const builder = new PolicyBuilder(config).allow(Action.ANY, Subject.ANY)
+    const def = builder.buildDef()
+    const policy = builder.build()
+
+    expect(def.meta?.anyAction).toBe("ANY")
+    expect(def.meta?.anySubject).toBe("ANY")
+    expect(policy.can(Action.Create, Subject.Skill)).toBe(true)
+    expect(policy.can(Action.Create, Subject.Skill.wrap({ id: "1" }))).toBe(true)
+    expect(policy.can(Action.ANY, Subject.ANY)).toBe(true)
+  })
+
+  test("rejects a dynamic Action/Subject wildcard that isn't registered in the catalogs", () => {
+    expect(() => new PolicyBuilder({ anyAction: createAction() })).toThrow(PolicyArgumentError)
+    expect(() => new PolicyBuilder({ anySubject: createSubject() })).toThrow(PolicyArgumentError)
+  })
+
   test("KeycardConfig.actions/subjects are folded into meta.actions/meta.subjects alongside what usage derives", () => {
     const def = new PolicyBuilder(
       { actions: { Delete: createAction("Delete") }, subjects: { Comment: createSubject("Comment") } }).allow(
