@@ -168,12 +168,38 @@ config?)`. `config` is an optional `KeycardConfig` (see below), shared with
 
 - `can(action, subject)` - Check if action is allowed
 - `cannot(action, subject)` - Check if action is denied
-- `require(action, subject)` - Throw if not allowed
+- `require(action, subject)` - Throw a `PolicyError` (`errorType` `Forbidden`) if not allowed
+- `requireOrForbidden(action, subject, options?)` - Throw a `PolicyForbiddenError` if not allowed
+- `requireOrNotFound(action, subject, options?)` - Throw a `PolicyNotFoundError` if not allowed, so the
+  resource appears absent rather than forbidden
+- `filterAccessible(action, subject)` - A predicate over the subject's claims, for filtering an
+  in-memory collection with `Array.filter`
 - `getCondition(action, subject)` - The single condition a subject instance's
   claims must satisfy to be allowed, with the matching rules combined so the
   last one still wins (`{ $always: true }` or `{ $never: true }` when the
   answer doesn't depend on the instance)
 - `def()` - Get underlying definition (a fresh copy on every call)
+
+### Composite checks
+
+`requirePermission(policy, check, options?)` throws when a `ComplexPolicyCheck` fails, and
+`resolveComplexCheck(policy, check)` returns whether it passes. A check is an `[action, subject]`
+tuple, a boolean, a falsy value (always fails), or an `{ and: [...] }` / `{ or: [...] }` tree of
+them:
+
+```typescript
+requirePermission(policy, {
+  and: [
+    [Actions.update, Subjects.comment.wrap(comment)],
+    [Actions.update, Subjects.article.wrap(target)],
+  ],
+}, { errorType: PolicyErrorType.NotFound })
+```
+
+`requirePermission` throws a `PolicyForbiddenError` by default, or a `PolicyNotFoundError` for
+`errorType: "NotFound"`; `requirePermissionOrForbidden` / `requirePermissionOrNotFound` fix the
+`errorType`. A denial's `errorType` (`PolicyErrorType.Forbidden` / `NotFound`) lets an error handler
+pick a `403` or `404`.
 
 ### KeycardConfig<TOperators>
 
@@ -196,8 +222,16 @@ See `examples/basic.ts` for a complete working example.
 Every error KeyCard throws extends `PolicyError`; see the API reference for
 the full list.
 
+## Integrations
+
+- [`@cptn-fizzbin/keycard-js-knex`](../js-knex/README.md) - Filter database rows with a policy, as a
+  Knex `where` clause
+- [`@cptn-fizzbin/keycard-js-express`](../js-express/README.md) - Guard Express routes and map
+  denials to `403` / `404`
+- [`@cptn-fizzbin/keycard-js-react`](../js-react/README.md) - `Can` / `Cannot` components and a
+  `usePolicy` hook
+
 ## See Also
 
-- [SPEC.md](../SPEC.md) - Complete specification
-- [TYPE_SAFETY.md](../TYPE_SAFETY.md) - Type safety deep dive
-- [Rust implementation](../rust)
+- [SPEC.md](../../SPEC.md) - Complete specification
+- [Java implementation](../java)

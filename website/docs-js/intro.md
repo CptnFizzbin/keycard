@@ -102,5 +102,15 @@ KeyCard provides compile-time type safety:
 - Policy methods only accept valid Action/Subject combinations
 - Refactoring actions/subjects updates all policy rules
 
+## Integrations
+
+Separate packages connect a `Policy` to common libraries:
+
+| Package                             | Use it to                                                         |
+|-------------------------------------|-------------------------------------------------------------------|
+| [`@cptn-fizzbin/keycard-js-knex`](./knex.md)       | Select only the rows a policy allows, as a Knex `where` clause    |
+| [`@cptn-fizzbin/keycard-js-express`](./express.md) | Guard Express routes and map denials to `403` / `404` responses   |
+| [`@cptn-fizzbin/keycard-js-react`](./react.md)     | Show or hide UI with `Can` / `Cannot` and read the policy via `usePolicy` |
+
 Continue to the [API Reference](./api-reference.md), or see
 [Examples](./examples.md) for more complete walkthroughs.
