@@ -7,8 +7,30 @@ export { createSubject } from "./subject/index.ts"
 export type { Condition, Operator, OperatorsRecord, OperatorContext, OperatorResolver } from "./conditions/index.ts"
 export { ConditionResolver, createOperator } from "./conditions/index.ts"
 
-export type { RuleTuple, Meta, Effect, PolicyDefinition } from "./policy/index.ts"
-export { Policy } from "./policy/index.ts"
+export type {
+  RuleTuple,
+  Meta,
+  Effect,
+  PolicyDefinition,
+  RequireOptions,
+  ComplexPolicyCheck,
+  Falsy,
+  PolicyActions,
+  AnyPolicy,
+  AnyPolicyActions,
+  AnyPolicySubjects,
+  AnyPolicyCheck,
+  PolicyCheck,
+  PolicySubjects,
+  RequirePermissionOptions,
+} from "./policy/index.ts"
+export {
+  Policy,
+  requirePermission,
+  requirePermissionOrForbidden,
+  requirePermissionOrNotFound,
+  resolveComplexCheck,
+} from "./policy/index.ts"
 
 export { PolicyBuilder } from "./builder/index.ts"
 
@@ -16,9 +38,13 @@ export type { KeycardConfig } from "./keycardConfig.ts"
 
 export type { Logger } from "./lib/logger.ts"
 
-export type { TypeMismatchInfo } from "./errors/index.ts"
+export type { TypeMismatchInfo, PolicyErrorContext } from "./errors/index.ts"
 export {
   PolicyError,
+  PolicyErrorType,
+  isPolicyError,
+  PolicyForbiddenError,
+  PolicyNotFoundError,
   PolicyLoadException,
   PolicyVersionException,
   PolicyArgumentError,

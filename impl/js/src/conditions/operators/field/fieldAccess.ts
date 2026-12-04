@@ -44,7 +44,11 @@ export function isBareNe<TSubject>(condition: Condition<TSubject>): boolean {
  *   i.e. a field condition is nested inside another field condition
  */
 export function checkField<TSubject>(
-  subject: TSubject, fieldName: string, condition: AnyCondition, ctx: OperatorContext): boolean {
+  subject: TSubject,
+  fieldName: string,
+  condition: AnyCondition,
+  ctx: OperatorContext,
+): boolean {
   // A second narrowing step is a malformed condition shape, not a data
   // mismatch, so it's diagnosed rather than silently returning false.
   if (!ctx.canNarrowField()) {
@@ -61,6 +65,5 @@ export function checkField<TSubject>(
   // every other condition on a missing field is false.
   return hasField(subject, fieldName)
     ? ctx.resolveFieldSubcondition(subject[fieldName], condition)
-    : isBareNe(
-        condition)
+    : isBareNe(condition)
 }

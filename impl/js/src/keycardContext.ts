@@ -25,7 +25,7 @@ export class KeycardContext<TOperators extends AnyOperator = never> {
   /** The declared action wildcard token: `false`/`null` when disabled, otherwise its name (the default `"_ANY_"` when undeclared). */
   public readonly anyAction: string | false | null
 
-  /** The declared subject wildcard token, symmetric with {@link anyAction}. */
+  /** The declared subject wildcard token, symmetric with `anyAction`. */
   public readonly anySubject: string | false | null
 
   private constructor(config: KeycardConfig<TOperators> = {}) {
@@ -90,8 +90,9 @@ export class KeycardContext<TOperators extends AnyOperator = never> {
       actions = source
     } else {
       this.assertSingleKey(source, "action")
-      actions = Object.entries(source).map(([name, action]) => {
-        return action.__dynamic ? { ...action, name: name } : action
+      actions = Object.entries(source).map(([key, action]) => {
+        // An explicitly named Action keeps its name; only a dynamic one takes the key.
+        return action.__dynamic ? { ...action, name: key } : action
       })
     }
 
@@ -118,8 +119,9 @@ export class KeycardContext<TOperators extends AnyOperator = never> {
       subjects = source
     } else {
       this.assertSingleKey(source, "subject")
-      subjects = Object.entries(source).map(([name, subject]) => {
-        return subject.__dynamic ? { ...subject, name: name } : subject
+      subjects = Object.entries(source).map(([key, subject]) => {
+        // An explicitly named Subject keeps its name; only a dynamic one takes the key.
+        return subject.__dynamic ? { ...subject, name: key } : subject
       })
     }
 

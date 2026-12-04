@@ -1,21 +1,22 @@
 import * as semver from "semver"
 
-import { PolicyLoadException, PolicyVersionException } from "../errors/index.ts"
-import type { KeycardConfig } from "../keycardConfig.ts"
-import type { Meta, PolicyDefinition, RuleTuple } from "./policyDefinition.ts"
-import { isEffect } from "./policyDefinition.ts"
 import { BUILTIN_OPERATOR_NAMES } from "../conditions/operators/defaultOperators.ts"
 import type { AnyOperator } from "../conditions/operators/operator.ts"
+import { PolicyLoadException, PolicyVersionException } from "../errors/index.ts"
+import type { KeycardConfig } from "../keycardConfig.ts"
 import { KeycardContext } from "../keycardContext.ts"
 import { collectOperators } from "../lib/conditionUtils.ts"
 import type { JsonArray, JsonObject, JsonValue } from "../lib/json.ts"
 import { KEYCARD_POLICY_SUPPORTED_VERSIONS } from "../version.ts"
+import type { Meta, PolicyDefinition, RuleTuple } from "./policyDefinition.ts"
+import { isEffect } from "./policyDefinition.ts"
 import { effectiveAnyAction, effectiveAnySubject } from "./wildcards.ts"
 
 const createErrorFactory = (ruleIndex: number, rule: unknown) => {
   return (msg: string) => {
     return new PolicyLoadException(
-      `Rule ${ruleIndex}: ${JSON.stringify(rule)} - ${msg}`)
+      `Rule ${ruleIndex}: ${JSON.stringify(rule)} - ${msg}`,
+    )
   }
 }
 
@@ -51,13 +52,17 @@ export class PolicyValidator {
     if (!Array.isArray(rules)) {
       throw new PolicyLoadException(
         `PolicyDefinition.rules must be an array, got ${JSON.stringify(
-          rules)}.`)
+          rules,
+        )}.`,
+      )
     }
     if (meta !== undefined
       && (meta === null || typeof meta !== "object" || Array.isArray(meta))) {
       throw new PolicyLoadException(
         `PolicyDefinition.meta must be an object when present, got ${JSON.stringify(
-          meta)}.`)
+          meta,
+        )}.`,
+      )
     }
   }
 

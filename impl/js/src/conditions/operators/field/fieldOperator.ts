@@ -1,7 +1,7 @@
-import { checkField } from "./fieldAccess.ts"
 import { PolicyTypeMismatchError } from "../../../errors/policyTypeMismatchError.ts"
 import type { AnyCondition } from "../../condition.ts"
 import { createOperator } from "../operator.ts"
+import { checkField } from "./fieldAccess.ts"
 
 /**
  * `$field` - explicit field access, equivalent to the bare-key

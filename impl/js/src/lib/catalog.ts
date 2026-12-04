@@ -1,4 +1,4 @@
-export class Catalog<TData extends { id: string, name: string }> {
+export class Catalog<TData extends { id: string; name: string }> {
   readonly wildcard: TData | null = null
   private readonly items = new Map<string, TData>()
 

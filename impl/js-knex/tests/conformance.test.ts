@@ -5,6 +5,8 @@ import { DatabaseSync } from "node:sqlite"
 import type { PolicyDefinition } from "@cptn-fizzbin/keycard-js-core"
 import { createAction, createOperator, createSubject, Policy } from "@cptn-fizzbin/keycard-js-core"
 import { PGlite } from "@electric-sql/pglite"
+
+import { globSync } from "glob"
 import knex from "knex"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import * as YAML from "yaml"
@@ -17,10 +19,11 @@ const FIXTURES_DIR = path.resolve(import.meta.dirname, "../../../test/fixtures/v
 type Claims = Record<string, JsonValue>
 
 interface FixtureCase {
-  [key: string]: JsonValue
   name?: string
   check: [string, string] | [string, string, JsonValue]
   expected: boolean
+
+  [key: string]: JsonValue
 }
 
 interface FixtureSuite extends PolicyDefinition {
@@ -49,11 +52,15 @@ const knexOperators: KnexOperatorsRecord = {
   },
 }
 
-function loadSuites(): { file: string, suite: FixtureSuite }[] {
-  return fs.readdirSync(FIXTURES_DIR)
-    .filter((file) => file.endsWith(".yaml"))
-    .flatMap((file) => YAML.parseAllDocuments(fs.readFileSync(path.join(FIXTURES_DIR, file), "utf-8"))
-      .map((doc) => ({ file, suite: doc.toJSON() as FixtureSuite })))
+function loadSuites() {
+  return globSync("**/*.yaml", { cwd: FIXTURES_DIR }).flatMap((file) => {
+    const docs = YAML.parseAllDocuments(fs.readFileSync(path.join(FIXTURES_DIR, file), "utf-8"))
+
+    return docs.map((yaml) => ({
+      file,
+      suite: yaml.toJSON() as FixtureSuite,
+    }))
+  })
 }
 
 function isClaims(value: JsonValue): value is Claims {
@@ -68,6 +75,7 @@ function scalarPgType(value: JsonValue): string | undefined {
 }
 
 function pgTypeOf(value: JsonValue): string | undefined {
+  if (isClaims(value)) return "jsonb"
   if (!Array.isArray(value)) return scalarPgType(value)
   const element = value.map(scalarPgType).find((type) => type !== undefined)
   return `${element ?? "text"}[]`
@@ -99,7 +107,8 @@ const sqliteKnex = knex({ client: "sqlite3", useNullAsDefault: true })
 const pgKnex = knex({ client: "pg" })
 
 function sqliteValue(value: JsonValue): JsonValue {
-  return typeof value === "boolean" ? Number(value) : value
+  if (typeof value === "boolean") return Number(value)
+  return typeof value === "object" && value !== null ? JSON.stringify(value) : value
 }
 
 function createSqlite(): Database {
@@ -107,16 +116,17 @@ function createSqlite(): Database {
   return {
     dialect: "sqlite3",
     run(_suite, claims, buildWhere) {
-      if (Object.values(claims).some((value) => typeof value === "object" && value !== null)) return Promise.resolve(undefined)
-
       const keys = Object.keys(claims)
       db.exec("DROP TABLE IF EXISTS subjects")
-      db.exec(`CREATE TABLE subjects (__row INTEGER${keys.map((key) => `, "${key}"`).join("")})`)
+      db.exec(`CREATE TABLE subjects (
+        __row INTEGER${keys.map((key) => `, "${key}"`).join("")}
+      )`)
       db.prepare(`INSERT INTO subjects VALUES (1${keys.map(() => ", ?").join("")})`)
         .run(...keys.map((key) => sqliteValue(claims[key]) as string | number | null))
 
       const { sql, bindings } = sqliteKnex("subjects").select("__row").where(buildWhere).toSQL().toNative()
-      const rows = db.prepare(sql).all(...bindings.map((value) => sqliteValue(value as JsonValue) as string | number | null))
+      const rows = db.prepare(sql)
+        .all(...bindings.map((value) => sqliteValue(value as JsonValue) as string | number | null))
       return Promise.resolve(rows.length === 1)
     },
   }
@@ -126,14 +136,14 @@ function createPostgres(pg: PGlite): Database {
   return {
     dialect: "postgresql",
     async run(suite, claims, buildWhere) {
-      if (Object.values(claims).some((value) => isClaims(value))) return undefined
-
       const keys = Object.keys(claims)
       await pg.exec("DROP TABLE IF EXISTS subjects")
-      await pg.exec(`CREATE TABLE subjects (__row integer${keys.map((key) => `, "${key}" ${columnTypeFor(suite, key)}`).join("")})`)
+      await pg.exec(`CREATE TABLE subjects (
+        __row integer${keys.map((key) => `, "${key}" ${pgTypeOf(claims[key]) ?? "text"}`).join("")}
+      )`)
       await pg.query(
         `INSERT INTO subjects VALUES (1${keys.map((_, i) => `, $${i + 1}`).join("")})`,
-        keys.map((key) => claims[key]),
+        keys.map((key) => isClaims(claims[key]) ? JSON.stringify(claims[key]) : claims[key]),
       )
 
       const { sql, bindings } = pgKnex("subjects").select("__row").where(buildWhere).toSQL().toNative()
@@ -143,7 +153,7 @@ function createPostgres(pg: PGlite): Database {
       } catch (e) {
         // Postgres rejects comparing mismatched types (text > integer) where
         // the spec evaluates to false; such cases aren't comparable here.
-        if (e instanceof Error && "code" in e && ["42883", "42804", "22P02"].includes(String(e.code))) return undefined
+        if (e instanceof Error && "code" in e && ["42883", "42804", "22P02"].includes(String(e.code))) return false
         throw e
       }
     },
@@ -170,10 +180,6 @@ test("discovers the conformance fixtures", () => {
 describe.each(["sqlite3", "postgresql"])("%s", (dialect) => {
   describe.each(suites)("$file: $suite.name", ({ suite }) => {
     const instanceCases = suite.tests.filter((testCase) => testCase.check.length === 3 && isClaims(testCase.check[2]))
-    if (instanceCases.length === 0) {
-      test.skip("no cases with object instance data")
-      return
-    }
 
     test.for(instanceCases)("$name", async (testCase, ctx) => {
       const [action, subject, claims] = testCase.check as [string, string, Claims]
@@ -185,8 +191,6 @@ describe.each(["sqlite3", "postgresql"])("%s", (dialect) => {
       const columns = Object.fromEntries(Object.keys(claims).map((key) => [key, key]))
       const where = accessibleBy(policy, action, subject, { columns, operators: knexOperators })
 
-      if (!fitsColumnTypes(suite, claims)) ctx.skip("a claim's type differs from the type other cases give its column")
-
       let selected: boolean | undefined
       try {
         selected = await db.run(suite, claims, where)
@@ -194,7 +198,6 @@ describe.each(["sqlite3", "postgresql"])("%s", (dialect) => {
         if (e instanceof KeycardKnexError) ctx.skip(e.message)
         throw e
       }
-      if (selected === undefined) ctx.skip(`${dialect} can't represent this case's data`)
 
       expect(policy.can(createAction(action), createSubject<Claims>(subject).wrap(claims))).toBe(testCase.expected)
       expect(selected).toBe(testCase.expected)

@@ -85,8 +85,10 @@ describe("collectOperators", () => {
         {
           $or: [
             { a: { $eq: 1 } },
-            { $not: { b: { $in: [1] } } }],
-        }],
+            { $not: { b: { $in: [1] } } },
+          ],
+        },
+      ],
     }
 
     expect(collectOperators(condition))
@@ -98,7 +100,8 @@ describe("collectOperators", () => {
       $or: [
         { a: { $eq: 1 } },
         { b: { $eq: 2 } },
-        { c: { $eq: 3 } }],
+        { c: { $eq: 3 } },
+      ],
     }
 
     expect(collectOperators(condition)).toEqual(new Set(["$or", "$eq"]))
@@ -159,7 +162,8 @@ describe("collectOperators", () => {
       const condition = {
         $and: [
           { $field: ["a", { $eq: 1 }] },
-          { $field: ["b", { $ne: 2 }] }],
+          { $field: ["b", { $ne: 2 }] },
+        ],
       }
 
       expect(collectOperators(condition))

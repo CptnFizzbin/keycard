@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest"
 
-import { Policy } from "./policy.ts"
-import type { PolicyDefinition } from "./policyDefinition.ts"
 import { createAction } from "../action/index.ts"
 import { PolicyError, PolicyLoadException, PolicyVersionException } from "../errors/index.ts"
 import { createSubject } from "../subject/index.ts"
+import { Policy } from "./policy.ts"
+import type { PolicyDefinition } from "./policyDefinition.ts"
 
 const Read = createAction("Read")
 const Article = createSubject<{ owner_id: number }>("Article")
@@ -34,7 +34,8 @@ describe("Policy: document envelope", () => {
 
   test("rejects a rule tuple with more than four elements", () => {
     expect(() => load(
-      { version: "0.1", rules: [["allow", "Read", "Article", {}, "extra"]] })).toThrow(PolicyLoadException)
+      { version: "0.1", rules: [["allow", "Read", "Article", {}, "extra"]] },
+    )).toThrow(PolicyLoadException)
   })
 })
 
@@ -62,12 +63,16 @@ describe("Policy: version validation", () => {
 // Spec: https://keycard.cptnfizzbin.dev/spec/v0#metaanyaction--metaanysubject
 describe("Policy: meta.anyAction / meta.anySubject", () => {
   test.each([5, [], {}])(
-    "throws PolicyLoadException for a wildcard declared as %j", (declared) => {
+    "throws PolicyLoadException for a wildcard declared as %j",
+    (declared) => {
       expect(() => load(
-        { version: "0.1", meta: { anyAction: declared }, rules: [] })).toThrow(PolicyLoadException)
+        { version: "0.1", meta: { anyAction: declared }, rules: [] },
+      )).toThrow(PolicyLoadException)
       expect(() => load(
-        { version: "0.1", meta: { anySubject: declared }, rules: [] })).toThrow(PolicyLoadException)
-    })
+        { version: "0.1", meta: { anySubject: declared }, rules: [] },
+      )).toThrow(PolicyLoadException)
+    },
+  )
 
   test("false disables the wildcard", () => {
     const policy = Policy.from({
@@ -95,22 +100,29 @@ describe("Policy: meta.anyAction / meta.anySubject", () => {
 // Spec: https://keycard.cptnfizzbin.dev/spec/v0#metaactions--metasubjects
 describe("Policy: meta catalogs", () => {
   test.each(["actions", "subjects", "operators"])(
-    "meta.%s entries MUST be unique", (field) => {
+    "meta.%s entries MUST be unique",
+    (field) => {
       const entry = field === "operators" ? "$hasRole" : "Read"
       expect(() => load(
-        { version: "0.1", meta: { [field]: [entry, entry] }, rules: [] })).toThrow(PolicyLoadException)
-    })
+        { version: "0.1", meta: { [field]: [entry, entry] }, rules: [] },
+      )).toThrow(PolicyLoadException)
+    },
+  )
 
   test.each(["actions", "subjects", "operators"])(
-    "meta.%s must be an array of strings", (field) => {
+    "meta.%s must be an array of strings",
+    (field) => {
       expect(
-        () => load({ version: "0.1", meta: { [field]: "Read" }, rules: [] })).toThrow(PolicyLoadException)
+        () => load({ version: "0.1", meta: { [field]: "Read" }, rules: [] }),
+      ).toThrow(PolicyLoadException)
       expect(() => load({ version: "0.1", meta: { [field]: [1] }, rules: [] })).toThrow(PolicyLoadException)
-    })
+    },
+  )
 
   test("meta.operators entries must be $-prefixed", () => {
     expect(() => load(
-      { version: "0.1", meta: { operators: ["hasRole"] }, rules: [] })).toThrow(PolicyLoadException)
+      { version: "0.1", meta: { operators: ["hasRole"] }, rules: [] },
+    )).toThrow(PolicyLoadException)
   })
 
   test("the uniqueness/shape checks still run with emitMeta: false", () => {
@@ -140,7 +152,8 @@ describe("Policy: definition isolation", () => {
     "mutating a def() result doesn't affect the Policy, and bypasses no validation",
     () => {
       const policy = Policy.from(
-        { version: "0.1", rules: [["deny", "Read", "Article"]] })
+        { version: "0.1", rules: [["deny", "Read", "Article"]] },
+      )
 
       policy.def().rules.push(["allow", "Read", "Article"])
 

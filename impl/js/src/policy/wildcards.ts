@@ -1,5 +1,5 @@
-import type { Meta } from "./policyDefinition.ts"
 import { PolicyLoadException } from "../errors/index.ts"
+import type { Meta } from "./policyDefinition.ts"
 
 /**
  * Returned by `effectiveAnyAction`/`effectiveAnySubject` when a policy

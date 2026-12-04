@@ -20,15 +20,16 @@ export type ConstantCondition =
 export type ValueCondition<TSubject, TCustom> =
   TSubject extends unknown[] ? ArrayCondition<TSubject> // must be first, as arrays are objects
     : TSubject extends object ? ObjectCondition<TSubject, TCustom>
-      : TSubject extends PrimitiveValue ? PrimitiveCondition<TSubject>
-        : never
+    : TSubject extends PrimitiveValue ? PrimitiveCondition<TSubject>
+    : never
 
 export type ArrayCondition<TSubject extends unknown[]> =
   | { $has: TSubject[number] }
 
 export type FieldTuple<TSubject extends object, TCustom> = {
   [Key in keyof TSubject]: [
-    Key, TSubject[Key] | FieldValueCondition<TSubject[Key], TCustom>,
+    Key,
+TSubject[Key] | FieldValueCondition<TSubject[Key], TCustom>,
   ]
 }[keyof TSubject]
 
@@ -39,7 +40,7 @@ export type ObjectCondition<TSubject extends object, TCustom> =
 /**
  * The condition applied to a field's value once a field condition (bare-key
  * or `$field`) has narrowed into it: the same shape as {@link Condition}
- * minus {@link ObjectCondition}, since the spec allows only one level of
+ * minus `ObjectCondition`, since the spec allows only one level of
  * field access.
  */
 export type FieldValueCondition<TSubject, TCustom = never> =
@@ -56,9 +57,9 @@ export type FieldLogicCondition<TSubject, TCustom> =
 export type FieldLeafCondition<TSubject> =
   TSubject extends unknown[] ? ArrayCondition<TSubject>
     : TSubject extends PrimitiveValue ? PrimitiveCondition<TSubject>
-      // an object-typed field value can no longer narrow further, but
-      // equality against the whole value is still meaningful
-      : { $eq: TSubject } | { $ne: TSubject }
+    // an object-typed field value can no longer narrow further, but
+    // equality against the whole value is still meaningful
+    : { $eq: TSubject } | { $ne: TSubject }
 
 export type PrimitiveValue = number | string | boolean | null | undefined
 
@@ -69,7 +70,7 @@ export type PrimitiveCondition<TSubject extends PrimitiveValue> =
   | (
   TSubject extends number ? NumberCondition
     : TSubject extends string ? StringCondition
-      : never
+    : never
   )
 
 export type NumberCondition =

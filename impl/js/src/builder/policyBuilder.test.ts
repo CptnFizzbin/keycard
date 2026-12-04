@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest"
 
-import { PolicyBuilder } from "./policyBuilder.ts"
 import { createAction } from "../action/index.ts"
 import { createOperator } from "../conditions/index.ts"
 import { PolicyArgumentError } from "../errors/index.ts"
 import { Policy } from "../policy/index.ts"
 import { createSubject } from "../subject/index.ts"
+import { PolicyBuilder } from "./policyBuilder.ts"
 
 describe("PolicyBuilder: meta.actions/subjects/operators are derived from usage", () => {
   test("buildDef() derives actions/subjects/operators from what was actually used", () => {
@@ -33,8 +33,10 @@ describe("PolicyBuilder: meta.actions/subjects/operators are derived from usage"
   })
 
   test("the config constructor declares just the tokens requested", () => {
-    const policy = new PolicyBuilder({ anyAction: "*", anySubject: null }).allow(
-      createAction("*"), createSubject("Article")).allow(createAction("Read"), createSubject("*")).build()
+    const policy = new PolicyBuilder({ anyAction: "*", anySubject: null })
+    .allow(createAction("*"), createSubject("Article"))
+    .allow(createAction("Read"), createSubject("*"))
+    .build()
 
     expect(policy.can(createAction("AnythingGoes"), createSubject("Article"))).toBe(true)
 
@@ -63,9 +65,12 @@ describe("PolicyBuilder: meta.actions/subjects/operators are derived from usage"
   })
 
   test("KeycardConfig.actions/subjects are folded into meta.actions/meta.subjects alongside what usage derives", () => {
-    const def = new PolicyBuilder(
-      { actions: { Delete: createAction("Delete") }, subjects: { Comment: createSubject("Comment") } }).allow(
-      createAction("Read"), createSubject("Article")).buildDef()
+    const def = new PolicyBuilder({ 
+      actions: { Delete: createAction("Delete") }, 
+      subjects: { Comment: createSubject("Comment") } 
+    })
+      .allow(createAction("Read"), createSubject("Article"))
+      .buildDef()
 
     expect(def.meta?.actions).toHaveLength(2)
     expect(def.meta?.actions).toEqual(expect.arrayContaining(["Read", "Delete"]))
@@ -123,7 +128,8 @@ describe("PolicyBuilder: dynamic (no-name) Action/Subject resolved via a Keycard
     const Actions = { Foobar: createAction("fizzbuzz") }
     const Subjects = { Post: createSubject("Article") }
 
-    const def = new PolicyBuilder({ actions: Actions, subjects: Subjects }).allow(Actions.Foobar, Subjects.Post)
+    const def = new PolicyBuilder({ actions: Actions, subjects: Subjects })
+      .allow(Actions.Foobar, Subjects.Post)
       .buildDef()
 
     expect(def.rules).toEqual([["allow", "fizzbuzz", "Article"]])
@@ -146,8 +152,9 @@ describe("PolicyBuilder: emitMeta", () => {
   test(
     "false: meta.actions/subjects/operators are omitted, but functional anyAction/anySubject overrides are still emitted",
     () => {
-      const def = new PolicyBuilder({ emitMeta: false, anyAction: "*" }).allow(
-        createAction("Read"), createSubject("Article")).buildDef()
+      const def = new PolicyBuilder({ emitMeta: false, anyAction: "*" })
+        .allow(createAction("Read"), createSubject("Article"))
+	.buildDef()
 
       expect(def.meta?.actions).toBeUndefined()
       expect(def.meta?.subjects).toBeUndefined()

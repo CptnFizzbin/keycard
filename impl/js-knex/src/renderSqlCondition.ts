@@ -8,7 +8,11 @@ type Joiner = "and" | "or"
  * Adds `condition` to `builder` as `where` clauses, joined to the clauses
  * already on it with `joiner`.
  */
-export function renderSqlCondition(builder: Knex.QueryBuilder, condition: SqlCondition, joiner: Joiner = "and"): void {
+export function renderSqlCondition(
+  builder: Knex.QueryBuilder,
+  condition: SqlCondition,
+  joiner: Joiner = "and",
+): void {
   const useOr = joiner === "or"
 
   switch (condition.kind) {

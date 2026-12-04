@@ -26,8 +26,8 @@ export type RuleTuple =
 /** The optional `meta` object, grouping six independent, all-optional fields. */
 export interface Meta extends JsonObject {
   /**
-   * The action wildcard token. Absent -> defaults to
-   * `"_ANY_"`. Explicit `null` or `false` -> disables the action wildcard entirely
+   * The action wildcard token. Absent defaults to
+   * `"_ANY_"`. Explicit `null` or `false` disables the action wildcard entirely
    * (no string, including `"_ANY_"`, has special meaning).
    */
   anyAction?: string | false | null

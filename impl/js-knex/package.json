@@ -41,6 +41,7 @@
     "@electric-sql/pglite": "^0.5.14",
     "@types/node": "^26.5.0",
     "eslint": "^10.10.0",
+    "glob": "^14.0.6",
     "knex": "^3.3.0",
     "tsdown": "^0.23.0",
     "typescript": "npm:@typescript/typescript6@^6.0.0",

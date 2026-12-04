@@ -1,20 +1,20 @@
-import type { PolicyDefinition, RuleTuple } from "./policyDefinition.ts"
 import type { AnyAction } from "../action/action.ts"
 import type { Action } from "../action/index.ts"
 import { allOf, anyOf, ALWAYS, negate, NEVER } from "../conditions/combineConditions.ts"
 import type { AnyCondition, Condition } from "../conditions/condition.ts"
 import { ConditionResolver } from "../conditions/index.ts"
 import type { AnyOperator } from "../conditions/operators/operator.ts"
-import { PolicyError } from "../errors/index.ts"
+import { PolicyError, PolicyErrorType, PolicyForbiddenError, PolicyNotFoundError } from "../errors/index.ts"
 import type { KeycardConfig } from "../keycardConfig.ts"
-import { PolicyValidator } from "./policyValidator.ts"
-import type { DISABLED } from "./wildcards.ts"
-import { effectiveAnyAction, effectiveAnySubject } from "./wildcards.ts"
 import { KeycardContext } from "../keycardContext.ts"
 import type { Catalog } from "../lib/catalog.ts"
 import type { JsonObject } from "../lib/json.ts"
 import type { Subject } from "../subject/index.ts"
 import type { AnySubject, InferClaims } from "../subject/subject.ts"
+import type { PolicyDefinition, RuleTuple } from "./policyDefinition.ts"
+import { PolicyValidator } from "./policyValidator.ts"
+import type { DISABLED } from "./wildcards.ts"
+import { effectiveAnyAction, effectiveAnySubject } from "./wildcards.ts"
 
 /** Returns a deep copy of `definition`, except `meta.application`, which is kept by reference: it's opaque application data that may not be structured-cloneable. */
 function cloneDefinition(definition: PolicyDefinition): PolicyDefinition {
@@ -29,6 +29,11 @@ function cloneDefinition(definition: PolicyDefinition): PolicyDefinition {
     if ("application" in meta) clone.meta.application = application
   }
   return clone
+}
+
+/** Options for `Policy.requireOrForbidden()` / `requireOrNotFound()`. */
+export interface RequireOptions {
+  errorMessage?: string
 }
 
 export class Policy<
@@ -82,11 +87,50 @@ export class Policy<
   require(action: TActions, subject: TSubjects): void {
     if (!this.can(action, subject)) {
       throw new PolicyError(
-        `"${this.nameOf(this.ctx.actions, action)}" is not allowed on this "${this.nameOf(this.ctx.subjects, subject)}"`)
+        `"${this.nameOf(this.ctx.actions, action)}" is not allowed on this "${this.nameOf(this.ctx.subjects, subject)}"`,
+        { errorType: PolicyErrorType.Forbidden },
+      )
     }
   }
 
-  private nameOf(catalog: Catalog<{ id: string, name: string }>, item: { name: string }): string {
+  /**
+   * Returns a predicate over `subject`'s claims that is `true` only when
+   * `action` is allowed on that instance - e.g. for `Array.filter`. It is for
+   * in-memory collections, not a replacement for filtering in the data store
+   * (see `getCondition`).
+   */
+  filterAccessible<TSubject extends TSubjects>(
+    action: TActions,
+    subject: TSubject,
+  ): (claims: InferClaims<TSubject>) => boolean {
+    return (claims) => this.can(action, subject.wrap(claims) as TSubjects)
+  }
+
+  /**
+   * Like `require`, but throws a `PolicyForbiddenError` (the resource exists
+   * but the caller lacks access). `errorMessage` overrides the default message.
+   */
+  requireOrForbidden(action: TActions, subject: TSubjects, options: RequireOptions = {}): void {
+    if (this.can(action, subject)) return
+    throw new PolicyForbiddenError(
+      options.errorMessage
+      ?? `"${this.nameOf(this.ctx.actions, action)}" is not allowed on this "${this.nameOf(this.ctx.subjects, subject)}"`,
+    )
+  }
+
+  /**
+   * Like `require`, but throws a `PolicyNotFoundError` so the resource appears
+   * absent rather than forbidden. `errorMessage` overrides the default
+   * `"<subject> not found"` message.
+   */
+  requireOrNotFound(action: TActions, subject: TSubjects, options: RequireOptions = {}): void {
+    if (this.can(action, subject)) return
+    throw new PolicyNotFoundError(
+      options.errorMessage ?? `${this.nameOf(this.ctx.subjects, subject)} not found`,
+    )
+  }
+
+  private nameOf(catalog: Catalog<{ id: string; name: string }>, item: { name: string }): string {
     return catalog.get(item.name)?.name ?? item.name
   }
 
@@ -152,8 +196,8 @@ export class Policy<
   }
 
   private warnIfUnregisteredDynamic(
-    value: { id: string, name: string, __dynamic?: true },
-    catalog: Catalog<{ id: string, name: string }>,
+    value: { id: string; name: string; __dynamic?: true },
+    catalog: Catalog<{ id: string; name: string }>,
     kind: string,
     factory: string,
   ): void {
