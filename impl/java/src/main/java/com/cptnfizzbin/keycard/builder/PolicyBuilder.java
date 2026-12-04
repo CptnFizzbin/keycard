@@ -47,6 +47,10 @@ public class PolicyBuilder {
         this.config = config;
         this.actionResolution = Catalog.build(config.actions().asMap(), Action::name, Action::dynamic, "action");
         this.subjectResolution = Catalog.build(config.subjects().asMap(), Subject::name, Subject::dynamic, "subject");
+        // Read for their side effect: an unregistered dynamic wildcard throws
+        // here rather than at the first allow()/deny() or buildDef().
+        config.anyAction();
+        config.anySubject();
     }
 
     public PolicyBuilder allow(Action action, Subject<?, ?> subject) {

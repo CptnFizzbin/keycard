@@ -15,6 +15,9 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 import java.lang.System.Logger;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Mutable, shared configuration for {@link PolicyBuilder} and {@code Policy}.
@@ -53,54 +56,110 @@ public class KeycardConfig {
      */
     private boolean emitTests = false;
 
+    // Kept as the Action/Subject rather than its name: a dynamic one's
+    // serialized name is its catalog key, which can be registered after the
+    // wildcard is declared (#66).
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
-    private WildcardToken anyAction = null;
+    private Action anyAction = null;
 
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
-    private WildcardToken anySubject = null;
+    private boolean anyActionDisabled = false;
+
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private Subject<?, ?> anySubject = null;
+
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private boolean anySubjectDisabled = false;
 
     /**
      * The action wildcard token: {@code null} when never configured (a built
-     * {@code meta.anyAction} stays undeclared), or {@link WildcardToken.Disabled}
-     * after {@link #disableAnyAction()}.
+     * {@code meta.anyAction} stays undeclared), {@link WildcardToken.Disabled}
+     * after {@link #disableAnyAction()}, otherwise the name the configured
+     * Action serializes as - its catalog key in {@link #actions()} if it is dynamic.
+     *
+     * @throws PolicyArgumentException if the configured Action is dynamic and
+     *   isn't registered in {@link #actions()}
      */
     public WildcardToken anyAction() {
-        return this.anyAction;
+        if (this.anyActionDisabled) return WildcardToken.DISABLED;
+        if (this.anyAction == null) return null;
+        if (!this.anyAction.dynamic()) return new WildcardToken.Named(this.anyAction.name());
+        return new WildcardToken.Named(catalogKey(this.actions.asMap(), this.anyAction.name(), Action::dynamic, Action::name, "anyAction", "Action", "actions"));
     }
 
-    /** Declares {@code action}'s name as the action wildcard token. */
+    /**
+     * Declares the name {@code action} serializes as - its own name, or its
+     * catalog key in {@link #actions()} if it is dynamic - as the action wildcard token.
+     */
     public KeycardConfig anyAction(Action action) {
         if (action == null) {
             throw new PolicyArgumentException("anyAction(null): use disableAnyAction() to disable the action wildcard.");
         }
-        this.anyAction = new WildcardToken.Named(action.name());
+        this.anyAction = action;
+        this.anyActionDisabled = false;
         return this;
     }
 
     /** Disables the action wildcard - no action name, including {@code "_ANY_"}, has special meaning. */
     public KeycardConfig disableAnyAction() {
-        this.anyAction = WildcardToken.DISABLED;
+        this.anyAction = null;
+        this.anyActionDisabled = true;
         return this;
     }
 
+    /**
+     * The subject wildcard token, symmetric with {@link #anyAction()}.
+     *
+     * @throws PolicyArgumentException if the configured Subject is dynamic and
+     *   isn't registered in {@link #subjects()}
+     */
     public WildcardToken anySubject() {
-        return this.anySubject;
+        if (this.anySubjectDisabled) return WildcardToken.DISABLED;
+        if (this.anySubject == null) return null;
+        if (!this.anySubject.dynamic()) return new WildcardToken.Named(this.anySubject.name());
+        return new WildcardToken.Named(catalogKey(this.subjects.asMap(), this.anySubject.name(), Subject::dynamic, Subject::name, "anySubject", "Subject", "subjects"));
     }
 
-    /** Declares {@code subject}'s name as the subject wildcard token. */
+    /**
+     * Declares the name {@code subject} serializes as - its own name, or its
+     * catalog key in {@link #subjects()} if it is dynamic - as the subject wildcard token.
+     */
     public KeycardConfig anySubject(Subject<?, ?> subject) {
         if (subject == null) {
             throw new PolicyArgumentException("anySubject(null): use disableAnySubject() to disable the subject wildcard.");
         }
-        this.anySubject = new WildcardToken.Named(subject.name());
+        this.anySubject = subject;
+        this.anySubjectDisabled = false;
         return this;
     }
 
     /** Disables the subject wildcard - no subject name, including {@code "_ANY_"}, has special meaning. */
     public KeycardConfig disableAnySubject() {
-        this.anySubject = WildcardToken.DISABLED;
+        this.anySubject = null;
+        this.anySubjectDisabled = true;
         return this;
+    }
+
+    private static <T> String catalogKey(
+        Map<String, ? extends T> catalog,
+        String dynamicName,
+        Predicate<T> isDynamic,
+        Function<T, String> nameOf,
+        String option,
+        String kind,
+        String catalogName
+    ) {
+        for (Map.Entry<String, ? extends T> entry : catalog.entrySet()) {
+            T value = entry.getValue();
+            if (isDynamic.test(value) && nameOf.apply(value).equals(dynamicName)) return entry.getKey();
+        }
+        throw new PolicyArgumentException(
+            "KeycardConfig." + option + ": this " + kind + " was created with no name and must be registered in KeycardConfig."
+                + catalogName + "() so its catalog key can name the wildcard token."
+        );
     }
 }
