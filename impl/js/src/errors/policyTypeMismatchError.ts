@@ -14,8 +14,8 @@ export interface TypeMismatchInfo {
 export class PolicyTypeMismatchError extends PolicyError {
   constructor(
     options:
-      | { subject: TypeMismatchInfo; value?: never }
-      | { subject?: never; value: TypeMismatchInfo },
+      | { subject: TypeMismatchInfo, value?: never }
+      | { subject?: never, value: TypeMismatchInfo },
   ) {
     if (options.subject) {
       const { expected, received } = options.subject

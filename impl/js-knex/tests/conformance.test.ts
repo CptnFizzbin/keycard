@@ -5,7 +5,6 @@ import { DatabaseSync } from "node:sqlite"
 import type { PolicyDefinition } from "@cptn-fizzbin/keycard-js-core"
 import { createAction, createOperator, createSubject, Policy } from "@cptn-fizzbin/keycard-js-core"
 import { PGlite } from "@electric-sql/pglite"
-
 import { globSync } from "glob"
 import knex from "knex"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
@@ -79,22 +78,6 @@ function pgTypeOf(value: JsonValue): string | undefined {
   if (!Array.isArray(value)) return scalarPgType(value)
   const element = value.map(scalarPgType).find((type) => type !== undefined)
   return `${element ?? "text"}[]`
-}
-
-/** The Postgres column type for `key`: the type of the first non-null value any case in the suite gives it. */
-function columnTypeFor(suite: FixtureSuite, key: string): string {
-  for (const testCase of suite.tests) {
-    const claims = testCase.check[2]
-    if (!isClaims(claims) || !Object.hasOwn(claims, key)) continue
-    const type = pgTypeOf(claims[key])
-    if (type) return type
-  }
-  return "text"
-}
-
-/** Whether every claim fits its column's type - a SQL column holds one type, where a subject field can hold any. */
-function fitsColumnTypes(suite: FixtureSuite, claims: Claims): boolean {
-  return Object.entries(claims).every(([key, value]) => value === null || pgTypeOf(value) === columnTypeFor(suite, key))
 }
 
 interface Database {

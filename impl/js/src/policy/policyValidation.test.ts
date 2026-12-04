@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest"
 
+import { Policy } from "./policy.ts"
+import type { PolicyDefinition } from "./policyDefinition.ts"
 import { createAction } from "../action/index.ts"
 import { PolicyError, PolicyLoadException, PolicyVersionException } from "../errors/index.ts"
 import { createSubject } from "../subject/index.ts"
-import { Policy } from "./policy.ts"
-import type { PolicyDefinition } from "./policyDefinition.ts"
 
 const Read = createAction("Read")
 const Article = createSubject<{ owner_id: number }>("Article")

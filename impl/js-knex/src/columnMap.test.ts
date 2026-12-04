@@ -40,7 +40,7 @@ describe("ClaimsOf", () => {
 
 describe("ColumnMap", () => {
   test("has an optional string entry for each field of the claims", () => {
-    expectTypeOf<ColumnMap<ArticleClaims>>().toEqualTypeOf<{ readonly ownerId?: string; readonly status?: string }>()
+    expectTypeOf<ColumnMap<ArticleClaims>>().toEqualTypeOf<{ readonly ownerId?: string, readonly status?: string }>()
   })
 
   test("accepts any string key when the claims are unknown", () => {

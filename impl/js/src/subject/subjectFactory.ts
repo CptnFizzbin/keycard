@@ -1,5 +1,5 @@
-import { randomId } from "../lib/randomId.ts"
 import type { AnySubject, Subject } from "./subject.ts"
+import { randomId } from "../lib/randomId.ts"
 
 /**
  * Options for the dynamic (no-name) form of `createSubject` - a catalog key

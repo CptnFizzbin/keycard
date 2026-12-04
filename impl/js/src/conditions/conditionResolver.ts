@@ -1,9 +1,9 @@
+import type { Condition } from "./condition.ts"
 import { PolicyError, PolicyLoadException } from "../errors/index.ts"
 import { PolicyTypeMismatchError } from "../errors/policyTypeMismatchError.ts"
 import { KeycardContext } from "../keycardContext.ts"
 import type { JsonValue } from "../lib/json.ts"
 import type { Logger } from "../lib/logger.ts"
-import type { Condition } from "./condition.ts"
 import { checkField } from "./operators/field/fieldAccess.ts"
 import type { OperatorContext } from "./operators/operator.ts"
 

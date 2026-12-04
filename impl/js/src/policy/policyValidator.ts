@@ -1,5 +1,6 @@
 import * as semver from "semver"
 
+import type { Meta, PolicyDefinition, RuleTuple } from "./policyDefinition.ts"
 import { BUILTIN_OPERATOR_NAMES } from "../conditions/operators/defaultOperators.ts"
 import type { AnyOperator } from "../conditions/operators/operator.ts"
 import { PolicyLoadException, PolicyVersionException } from "../errors/index.ts"
@@ -8,7 +9,6 @@ import { KeycardContext } from "../keycardContext.ts"
 import { collectOperators } from "../lib/conditionUtils.ts"
 import type { JsonArray, JsonObject, JsonValue } from "../lib/json.ts"
 import { KEYCARD_POLICY_SUPPORTED_VERSIONS } from "../version.ts"
-import type { Meta, PolicyDefinition, RuleTuple } from "./policyDefinition.ts"
 import { isEffect } from "./policyDefinition.ts"
 import { effectiveAnyAction, effectiveAnySubject } from "./wildcards.ts"
 
