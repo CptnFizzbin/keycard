@@ -6,11 +6,15 @@ import com.cptnfizzbin.keycard.conditions.Condition;
 import com.cptnfizzbin.keycard.conditions.Operator;
 import com.cptnfizzbin.keycard.errors.PolicyException;
 import com.cptnfizzbin.keycard.policy.Policy;
+import com.cptnfizzbin.keycard.policy.PolicyDefinition;
 import com.cptnfizzbin.keycard.subject.Subject;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.junit.Test;
 
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -162,5 +166,102 @@ public class PolicyTest {
             .build();
 
         assertTrue(policy.can(delete, article.wrap(new Article(1, 1, "published"))));
+    }
+
+    // --- Rule lookup by (action, subject) pair ---
+
+    private static Policy policyOf(PolicyDefinition.Meta meta, PolicyDefinition.Rule... rules) {
+        return new Policy(new PolicyDefinition().meta(meta).rules(List.of(rules)));
+    }
+
+    private static PolicyDefinition.Rule rule(String effect, String action, String subject) {
+        return new PolicyDefinition.Rule(effect, action, subject);
+    }
+
+    @Test
+    public void wildcardRuleDeclaredBetweenExactRulesKeepsItsPlaceInLastMatchWins() {
+        Policy policy = policyOf(null,
+            rule("allow", "Read", "Article"),
+            rule("deny", "_ANY_", "Article"),
+            rule("allow", "Update", "Article"),
+            rule("deny", "Update", "_ANY_")
+        );
+
+        assertFalse(policy.can(new Action("Read"), new Subject<>("Article")));
+        assertFalse(policy.can(new Action("Update"), new Subject<>("Article")));
+        assertFalse(policy.can(new Action("Delete"), new Subject<>("Article")));
+        assertFalse(policy.can(new Action("Update"), new Subject<>("Comment")));
+    }
+
+    @Test
+    public void exactRuleDeclaredAfterWildcardRulesOverridesThem() {
+        Policy policy = policyOf(null,
+            rule("deny", "_ANY_", "_ANY_"),
+            rule("allow", "_ANY_", "Article"),
+            rule("deny", "Delete", "_ANY_"),
+            rule("allow", "Delete", "Article")
+        );
+
+        assertTrue(policy.can(new Action("Delete"), new Subject<>("Article")));
+        assertTrue(policy.can(new Action("Read"), new Subject<>("Article")));
+        assertFalse(policy.can(new Action("Delete"), new Subject<>("Comment")));
+        assertFalse(policy.can(new Action("Read"), new Subject<>("Comment")));
+    }
+
+    @Test
+    public void customWildcardTokensAreIndexedAsWildcards() {
+        PolicyDefinition.Meta meta = new PolicyDefinition.Meta().anyAction("*").anySubject("all");
+        Policy policy = policyOf(meta,
+            rule("allow", "*", "Article"),
+            rule("deny", "Read", "all"),
+            rule("allow", "_ANY_", "Comment")
+        );
+
+        assertTrue(policy.can(new Action("Update"), new Subject<>("Article")));
+        assertFalse(policy.can(new Action("Read"), new Subject<>("Article")));
+        // "_ANY_" is an ordinary action name once a custom token is declared.
+        assertFalse(policy.can(new Action("Update"), new Subject<>("Comment")));
+        assertTrue(policy.can(new Action("_ANY_"), new Subject<>("Comment")));
+    }
+
+    @Test
+    public void disabledWildcardsLeaveTheLiteralTokenAsAnOrdinaryName() {
+        PolicyDefinition.Meta meta = new PolicyDefinition.Meta().disableAnyAction().disableAnySubject();
+        Policy policy = policyOf(meta,
+            rule("allow", "_ANY_", "Article"),
+            rule("allow", "Read", "_ANY_"),
+            rule("deny", "_ANY_", "_ANY_")
+        );
+
+        assertFalse(policy.can(new Action("Read"), new Subject<>("Article")));
+        assertTrue(policy.can(new Action("_ANY_"), new Subject<>("Article")));
+        assertTrue(policy.can(new Action("Read"), new Subject<>("_ANY_")));
+        assertFalse(policy.can(new Action("_ANY_"), new Subject<>("_ANY_")));
+        assertFalse(policy.can(new Action("Update"), new Subject<>("Comment")));
+    }
+
+    @Test
+    public void pairWithNoMatchingRulesIsDenied() {
+        Policy policy = policyOf(null,
+            rule("allow", "Read", "Article"),
+            rule("allow", "Update", "Comment")
+        );
+
+        assertTrue(policy.cannot(new Action("Read"), new Subject<>("Comment")));
+        assertTrue(policy.cannot(new Action("Delete"), new Subject<>("Article")));
+        assertTrue(policy.cannot(new Action("Delete"), new Subject<>("User")));
+        assertTrue(policyOf(null).cannot(new Action("Read"), new Subject<>("Article")));
+    }
+
+    @Test
+    public void definitionKeepsTheRulesInDeclarationOrder() {
+        List<PolicyDefinition.Rule> rules = List.of(
+            rule("allow", "Read", "Article"),
+            rule("deny", "_ANY_", "_ANY_"),
+            rule("allow", "Read", "_ANY_")
+        );
+        Policy policy = new Policy(new PolicyDefinition().rules(rules));
+
+        assertEquals(rules, policy.getDefinition().rules());
     }
 }
