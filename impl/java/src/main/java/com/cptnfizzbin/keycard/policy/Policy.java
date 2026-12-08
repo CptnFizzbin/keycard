@@ -28,12 +28,11 @@ public final class Policy {
     private final Map<String, String> actionReverseMap;
     private final Map<String, String> subjectReverseMap;
 
-    // Snapshotted at construction, so evaluation only ever sees the rules and
-    // wildcard tokens that were validated here - later mutation of the
-    // (mutable) PolicyDefinition can't bypass validation.
-    private final List<PolicyDefinition.Rule> rules;
-    private final WildcardToken anyAction;
-    private final WildcardToken anySubject;
+    // Built at construction from the rules and wildcard tokens validated
+    // there, so later mutation of the (mutable) PolicyDefinition can't bypass
+    // validation, and each check scans only the rules for its (action,
+    // subject) pair.
+    private final RuleIndex ruleIndex;
 
     public Policy(PolicyDefinition definition) {
         this(definition, new KeycardConfig());
@@ -50,9 +49,9 @@ public final class Policy {
         this.actionReverseMap = actions.reverseMap();
         this.subjectReverseMap = subjects.reverseMap();
 
-        this.rules = definition.rules();
-        this.anyAction = Wildcards.effectiveAnyAction(definition.meta());
-        this.anySubject = Wildcards.effectiveAnySubject(definition.meta());
+        List<PolicyDefinition.Rule> rules = definition.rules();
+        WildcardToken anyAction = Wildcards.effectiveAnyAction(definition.meta());
+        WildcardToken anySubject = Wildcards.effectiveAnySubject(definition.meta());
 
         // Structural validity is what evaluation itself relies on, so it's
         // checked regardless of emitMeta - only the catalog checks are gated.
@@ -61,6 +60,8 @@ public final class Policy {
             validateOperatorsRegistered(definition, resolver);
             validateRuleCatalogs(definition, rules, anyAction, anySubject, actions.names(), subjects.names());
         }
+
+        this.ruleIndex = new RuleIndex(rules, anyAction, anySubject);
     }
 
     /**
@@ -90,12 +91,7 @@ public final class Policy {
         String actionName = Catalog.resolveName(actionReverseMap, action.name());
         String subjectName = Catalog.resolveName(subjectReverseMap, subject.name());
 
-        for (int i = rules.size() - 1; i >= 0; i--) {
-            PolicyDefinition.Rule rule = rules.get(i);
-
-            if (!Wildcards.matches(actionName, rule.action(), anyAction)) continue;
-            if (!Wildcards.matches(subjectName, rule.subjectName(), anySubject)) continue;
-
+        for (PolicyDefinition.Rule rule : ruleIndex.candidates(actionName, subjectName)) {
             Map<String, Object> conditions = rule.conditions();
             if (conditions != null) {
                 // A bare check has no claims for the conditions to inspect; without
