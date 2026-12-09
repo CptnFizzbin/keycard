@@ -247,3 +247,19 @@ describe("PolicyBuilder: output isolation", () => {
     expect(() => new PolicyBuilder({ operators: { hasRole: () => true } as never })).toThrow(PolicyArgumentError)
   })
 })
+
+describe("PolicyBuilder: methods are bound", () => {
+  test("allow, deny, and build work when destructured", () => {
+    const doc = createSubject("Doc")
+    const read = createAction("Read")
+    const write = createAction("Write")
+
+    const { allow, deny, build } = new PolicyBuilder()
+    allow(read, doc)
+    deny(write, doc)
+    const policy = build()
+
+    expect(policy.can(read, doc)).toBe(true)
+    expect(policy.can(write, doc)).toBe(false)
+  })
+})

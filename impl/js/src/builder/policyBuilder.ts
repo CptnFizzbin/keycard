@@ -22,6 +22,9 @@ export const BUILDER_VERSION = KEYCARD_POLICY_VERSION
  * hand-maintained catalog to keep in sync. `config.actions`/`config.subjects`
  * declare additional vocabulary up front; `config.anyAction`/`config.anySubject`
  * declare the wildcard tokens, which can't be inferred from usage.
+ *
+ * `allow`, `deny`, `build` and `buildDef` are bound to the instance, so they
+ * can be destructured: `const { allow, deny, build } = new PolicyBuilder()`.
  */
 export class PolicyBuilder<
   TActions extends AnyAction = AnyAction,
@@ -40,14 +43,14 @@ export class PolicyBuilder<
     this.ctx = KeycardContext.from(config)
   }
 
-  allow<TAction extends TActions, TSubject extends TSubjects>(
+  allow = <TAction extends TActions, TSubject extends TSubjects>(
     actions: TAction | TActions[],
     subject: TSubject,
     conditions?: Condition<
       TSubject extends Subject<infer TData> ? TData : never,
       InferCondition<TOperators>
     >,
-  ): this {
+  ): this => {
     if (!Array.isArray(actions)) return this.allow([actions], subject, conditions)
 
     for (const action of actions) {
@@ -57,14 +60,14 @@ export class PolicyBuilder<
     return this
   }
 
-  deny<TAction extends TActions, TSubject extends TSubjects>(
+  deny = <TAction extends TActions, TSubject extends TSubjects>(
     actions: TAction | TActions[],
     subject: TSubject,
     conditions?: Condition<
       TSubject extends Subject<infer TData> ? TData : never,
       InferCondition<TOperators>
     >,
-  ): this {
+  ): this => {
     if (!Array.isArray(actions)) return this.deny([actions], subject, conditions)
 
     for (const action of actions) {
@@ -74,7 +77,7 @@ export class PolicyBuilder<
     return this
   }
 
-  build(): Policy<TActions, TSubjects> {
+  build = (): Policy<TActions, TSubjects> => {
     return new Policy(this.buildDef(), this.ctx)
   }
 
@@ -85,7 +88,7 @@ export class PolicyBuilder<
    *   including a non-default `anyAction`/`anySubject`, so the definition then
    *   evaluates with the default `"_ANY_"` wildcards
    */
-  buildDef(options: { includeMeta?: boolean } = {}): PolicyDefinition {
+  buildDef = (options: { includeMeta?: boolean } = {}): PolicyDefinition => {
     const def: PolicyDefinition = {
       version: BUILDER_VERSION,
       meta: {}, // Reserves meta's position ahead of rules, so serialized JSON lists it first
