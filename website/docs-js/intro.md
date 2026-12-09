@@ -70,10 +70,12 @@ const config: KeycardConfig = {
 
 // Build a policy scoped to one user
 function createUserPolicy(user: { id: number }): Policy<AppActions, AppSubjects> {
-  return new PolicyBuilder<AppActions, AppSubjects>(config)
-    .allow(Actions.create, Subjects.article)
-    .allow(Actions.update, Subjects.article, { ownerId: user.id })
-    .build();
+  const { allow, build } = new PolicyBuilder<AppActions, AppSubjects>(config);
+
+  allow(Actions.create, Subjects.article);
+  allow(Actions.update, Subjects.article, { ownerId: user.id });
+
+  return build();
 }
 
 const policy = createUserPolicy({ id: 1 });
