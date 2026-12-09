@@ -61,10 +61,12 @@ const config: KeycardConfig = {
 
 // Build a policy scoped to one user
 function createUserPolicy(user: {id: number}): Policy<AppActions, AppSubjects> {
-  return new PolicyBuilder<AppActions, AppSubjects>(config)
-    .allow(Actions.create, Subjects.article)
-    .allow(Actions.update, Subjects.article, {ownerId: user.id})
-    .build();
+  const { allow, build } = new PolicyBuilder<AppActions, AppSubjects>(config);
+
+  allow(Actions.create, Subjects.article);
+  allow(Actions.update, Subjects.article, {ownerId: user.id});
+
+  return build();
 }
 
 const policy = createUserPolicy({id: 1});
@@ -141,6 +143,10 @@ and `Policy` expect from an actions or subjects map, e.g.
 
 `new PolicyBuilder(config?)` - `config` is an optional `KeycardConfig`
 (see below), shared with `Policy`.
+
+Its methods are bound to the instance, so destructuring them is the
+recommended style: `const { allow, deny, build } = new PolicyBuilder(config)`.
+Each rule method also returns the builder, so chaining still works.
 
 - `allow(action, subject, conditions?)` - Allow action
 - `deny(action, subject, conditions?)` - Deny action

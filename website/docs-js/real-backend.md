@@ -114,21 +114,21 @@ import { Actions, Subjects, config } from "./catalog";
 import type { PolicyClaims } from "./claims";
 
 export function buildPolicy(claims: PolicyClaims) {
-  const builder = new PolicyBuilder(config)
-    .allow(Actions.Read, Subjects.Project, { orgId: claims.orgId })
-    .allow(Actions.Read, Subjects.Task, { orgId: claims.orgId });
+  const { allow, build } = new PolicyBuilder(config);
+
+  allow(Actions.Read, Subjects.Project, { orgId: claims.orgId });
+  allow(Actions.Read, Subjects.Task, { orgId: claims.orgId });
 
   if (claims.role === "owner" || claims.role === "admin") {
-    builder
-      .allow(Actions.Create, Subjects.Project, { orgId: claims.orgId })
-      .allow(Actions.Update, Subjects.Project, { orgId: claims.orgId })
-      .allow(Actions.Invite, Subjects.Project, { orgId: claims.orgId })
-      .allow(Actions.Delete, Subjects.Project, {
-        $and: [{ orgId: claims.orgId }, { archived: true }],
-      });
+    allow(Actions.Create, Subjects.Project, { orgId: claims.orgId });
+    allow(Actions.Update, Subjects.Project, { orgId: claims.orgId });
+    allow(Actions.Invite, Subjects.Project, { orgId: claims.orgId });
+    allow(Actions.Delete, Subjects.Project, {
+      $and: [{ orgId: claims.orgId }, { archived: true }],
+    });
   } else {
     // members can only touch tasks assigned to them, and only recent ones
-    builder.allow(Actions.Update, Subjects.Task, {
+    allow(Actions.Update, Subjects.Task, {
       $and: [
         { orgId: claims.orgId },
         { assigneeId: claims.userId },
@@ -137,7 +137,7 @@ export function buildPolicy(claims: PolicyClaims) {
     });
   }
 
-  return builder.build();
+  return build();
 }
 ```
 

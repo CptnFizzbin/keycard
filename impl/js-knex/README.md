@@ -21,11 +21,13 @@ import { accessibleBy } from "@cptn-fizzbin/keycard-js-knex"
 const Read = createAction("Read")
 const Article = createSubject<{ ownerId: number, status: string }>("Article")
 
-const policy = new PolicyBuilder<typeof Read, typeof Article>()
-  .allow(Read, Article, { status: "published" })
-  .allow(Read, Article, { ownerId: currentUser.id })
-  .deny(Read, Article, { status: "deleted" })
-  .build()
+const { allow, deny, build } = new PolicyBuilder<typeof Read, typeof Article>()
+
+allow(Read, Article, { status: "published" })
+allow(Read, Article, { ownerId: currentUser.id })
+deny(Read, Article, { status: "deleted" })
+
+const policy = build()
 
 const articles = await knex("articles")
   .select("*")
