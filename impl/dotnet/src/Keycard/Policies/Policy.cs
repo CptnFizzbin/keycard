@@ -27,6 +27,7 @@ public sealed class Policy
     private readonly Rule[] _rules;
     private readonly WildcardToken _anyAction;
     private readonly WildcardToken _anySubject;
+    private readonly RuleIndex _index;
 
     /// <summary>The definition this policy was constructed from; its <c>Version</c> is preserved as-is.</summary>
     public PolicyDefinition Definition { get; }
@@ -49,6 +50,7 @@ public sealed class Policy
         // Structural validity is what evaluation itself relies on, so it's
         // checked regardless of EmitMeta - only the catalog checks are gated.
         ValidateRuleShapes();
+        _index = new RuleIndex(_rules, _anyAction, _anySubject);
         if (config.EmitMeta)
         {
             ValidateCatalogs(definition.Meta, config);
@@ -67,13 +69,8 @@ public sealed class Policy
         ArgumentNullException.ThrowIfNull(action.Name);
         ArgumentNullException.ThrowIfNull(subject);
 
-        for (var i = _rules.Length - 1; i >= 0; i--)
+        foreach (var rule in _index.Candidates(action.Name, subject.Name))
         {
-            var rule = _rules[i];
-
-            if (!WildcardToken.Matches(action.Name, rule.Action, _anyAction)) continue;
-            if (!WildcardToken.Matches(subject.Name, rule.Subject, _anySubject)) continue;
-
             if (rule.Conditions is not null)
             {
                 // A bare check has no claims for the condition to inspect; without
