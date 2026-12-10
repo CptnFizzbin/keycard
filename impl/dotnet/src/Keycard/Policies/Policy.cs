@@ -66,10 +66,7 @@ public sealed class Policy
     /// </summary>
     public bool Can(PolicyAction action, Subject subject)
     {
-        ArgumentNullException.ThrowIfNull(action.Name);
-        ArgumentNullException.ThrowIfNull(subject);
-
-        foreach (var rule in _index.Candidates(action.Name, subject.Name))
+        foreach (var rule in MatchingRules(action, subject))
         {
             if (rule.Conditions is not null)
             {
@@ -96,6 +93,56 @@ public sealed class Policy
         {
             throw new PolicyException($"Access denied: cannot {action.Name} on {subject.Name}");
         }
+    }
+
+    /// <summary>
+    /// Returns the condition a <paramref name="subject"/> instance's claims must
+    /// satisfy for <paramref name="action"/> to be allowed on it: evaluating it
+    /// against an instance's claims gives the same result as <see cref="Can"/>
+    /// on that instance. Matching rules are combined with <c>$and</c>,
+    /// <c>$or</c> and <c>$not</c> so the last matching rule still wins. Only the
+    /// subject's name is used; its claims, if any, are ignored.
+    /// </summary>
+    /// <remarks>
+    /// When the outcome doesn't depend on the instance, the result is
+    /// <c>{ $always: true }</c> (always allowed) or <c>{ $never: true }</c>
+    /// (never allowed). The result is read-only, in the same representation as
+    /// <see cref="Rule.Conditions"/>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// policy.GetCondition(Action.Read, ArticleSubject.Def);
+    /// // => { $or: [{ status: "published" }, { ownerId: 7 }] }
+    /// </code>
+    /// </example>
+    public IReadOnlyDictionary<string, object?> GetCondition(PolicyAction action, Subject subject)
+    {
+        var matching = MatchingRules(action, subject);
+
+        var allowed = CombineConditions.Never;
+        for (var i = matching.Count - 1; i >= 0; i--)
+        {
+            var rule = matching[i];
+            var matches = rule.Conditions ?? CombineConditions.Always;
+
+            // Each rule overrides everything declared before it, but only for
+            // the instances its condition matches - last-matching-rule-wins
+            // expressed as a single condition.
+            allowed = rule.Effect == "allow"
+                ? CombineConditions.AnyOf(allowed, matches)
+                : CombineConditions.AllOf(allowed, CombineConditions.Negate(matches));
+        }
+
+        return allowed;
+    }
+
+    /// <summary>Returns the rules whose action and subject match, wildcards included, last-declared first.</summary>
+    private IReadOnlyList<Rule> MatchingRules(PolicyAction action, Subject subject)
+    {
+        ArgumentNullException.ThrowIfNull(action.Name);
+        ArgumentNullException.ThrowIfNull(subject);
+
+        return _index.Candidates(action.Name, subject.Name);
     }
 
     private static WildcardToken ResolveWildcard(WildcardToken? declared) => WildcardToken.OrDefault(declared);

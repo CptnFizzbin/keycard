@@ -58,6 +58,12 @@ policy.Require(Action.Delete, ArticleSubject.Of(article)); // throws PolicyExcep
 The last rule that matches an action, subject, and condition decides; no match
 means deny. Add general rules first and the rules that override them later.
 
+`policy.GetCondition(action, subject)` returns the single condition a subject
+instance's claims must satisfy to be allowed, with the matching rules combined
+so the last one still wins (`{ $always: true }` or `{ $never: true }` when the
+answer doesn't depend on the instance) - for example, to turn a policy into a
+database query.
+
 ## Type-safe conditions
 
 `Condition<TClaims>` picks fields with a lambda and checks values against the
