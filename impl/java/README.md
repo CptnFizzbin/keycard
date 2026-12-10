@@ -184,6 +184,10 @@ Check permissions:
 - `can(action, subject)` - Check if action is allowed
 - `cannot(action, subject)` - Check negation
 - `require(action, subject)` - Require permission (throws on denial)
+- `getCondition(action, subject)` - The single condition a subject instance's
+  claims must satisfy to be allowed, with the matching rules combined so the
+  last one still wins (`{ $always: true }` or `{ $never: true }` when the
+  answer doesn't depend on the instance)
 - `getDefinition()` - Get underlying definition
 
 ### ConditionResolver

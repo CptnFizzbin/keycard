@@ -2,6 +2,8 @@ package com.cptnfizzbin.keycard.policy;
 
 import com.cptnfizzbin.keycard.KeycardConfig;
 import com.cptnfizzbin.keycard.action.Action;
+import com.cptnfizzbin.keycard.conditions.CombineConditions;
+import com.cptnfizzbin.keycard.conditions.Condition;
 import com.cptnfizzbin.keycard.conditions.ConditionResolver;
 import com.cptnfizzbin.keycard.conditions.OperatorCatalog;
 import com.cptnfizzbin.keycard.errors.PolicyException;
@@ -87,11 +89,41 @@ public final class Policy {
         }
     }
 
-    private boolean checkPermission(Action action, Subject<?, ?> subject) {
-        String actionName = Catalog.resolveName(actionReverseMap, action.name());
-        String subjectName = Catalog.resolveName(subjectReverseMap, subject.name());
+    /**
+     * Returns the condition a {@code subject} instance's claims must satisfy
+     * for {@code action} to be allowed on it: evaluating it against
+     * {@code claims} gives the same result as
+     * {@code can(action, subject.wrap(claims))}. Matching rules are combined
+     * with {@code $and}/{@code $or}/{@code $not} so the last matching rule
+     * still wins.
+     * <p>
+     * When the outcome doesn't depend on the instance, the result is
+     * {@code { $always: true }} (always allowed) or {@code { $never: true }}
+     * (never allowed). Any claims {@code subject} wraps are ignored.
+     * <pre>{@code
+     * policy.getCondition(read, article).toMap()
+     * // => { $or: [{ status: "published" }, { ownerId: 7 }] }
+     * }</pre>
+     */
+    public <T> Condition<T> getCondition(Action action, Subject<T, ?> subject) {
+        List<PolicyDefinition.Rule> rules = matchingRules(action, subject);
 
-        for (PolicyDefinition.Rule rule : ruleIndex.candidates(actionName, subjectName)) {
+        Condition<T> allowed = Condition.never();
+        // Folded in declaration order: each rule overrides everything before
+        // it, but only for the instances its condition matches -
+        // last-matching-rule-wins expressed as one condition.
+        for (int i = rules.size() - 1; i >= 0; i--) {
+            PolicyDefinition.Rule rule = rules.get(i);
+            Condition<T> matches = rule.conditions() != null ? Condition.of(rule.conditions()) : Condition.always();
+            allowed = "allow".equals(rule.effect())
+                ? CombineConditions.anyOf(allowed, matches)
+                : CombineConditions.allOf(allowed, CombineConditions.negate(matches));
+        }
+        return allowed;
+    }
+
+    private boolean checkPermission(Action action, Subject<?, ?> subject) {
+        for (PolicyDefinition.Rule rule : matchingRules(action, subject)) {
             Map<String, Object> conditions = rule.conditions();
             if (conditions != null) {
                 // A bare check has no claims for the conditions to inspect; without
@@ -104,6 +136,13 @@ public final class Policy {
         }
 
         return false;
+    }
+
+    /** Returns the rules whose action and subject match, wildcards included, last-declared first. */
+    private List<PolicyDefinition.Rule> matchingRules(Action action, Subject<?, ?> subject) {
+        String actionName = Catalog.resolveName(actionReverseMap, action.name());
+        String subjectName = Catalog.resolveName(subjectReverseMap, subject.name());
+        return ruleIndex.candidates(actionName, subjectName);
     }
 
     private static void validateVersion(String version) {
