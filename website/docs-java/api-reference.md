@@ -62,6 +62,12 @@ Check permissions. Constructors/factories: `(PolicyDefinition)`;
 - `can(action, subject)` — check if action is allowed
 - `cannot(action, subject)` — check negation
 - `require(action, subject)` — require permission (throws on denial)
+- `getCondition(action, subject)` — the single `Condition` a subject
+  instance's claims must satisfy for `action` to be allowed: evaluating it
+  against `claims` gives the same answer as `can(action, subject.wrap(claims))`.
+  The matching rules are combined with `$or`/`$and`/`$not` so the last
+  matching rule still wins. `{ $always: true }` means always allowed and
+  `{ $never: true }` never allowed.
 - `getDefinition()` — get the underlying definition
 
 ## `ConditionResolver`

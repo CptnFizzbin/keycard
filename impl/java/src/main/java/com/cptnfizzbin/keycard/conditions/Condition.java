@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class Condition<S> {
     private final Map<String, Object> condition;
@@ -38,6 +39,19 @@ public class Condition<S> {
             operator,
             conditions.stream().map(Condition::toMap).toList()
         );
+    }
+
+    private Condition(Map<String, Object> condition) {
+        this.condition = condition;
+    }
+
+    /**
+     * Wraps a raw condition object - such as a rule's conditions in a
+     * {@code PolicyDefinition} - so it can be passed wherever a typed
+     * {@code Condition} is expected. The map is used as-is, not copied.
+     */
+    public static <S> Condition<S> of(Map<String, Object> condition) {
+        return new Condition<>(Objects.requireNonNull(condition, "condition"));
     }
 
     public Map<String, Object> toMap() {
