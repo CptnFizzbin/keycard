@@ -47,6 +47,13 @@ public class ConformanceFixtureTests
 
         Assert.Equal(expected, policy.Can((string)check[0]!, subject));
         Assert.Equal(!expected, policy.Cannot((string)check[0]!, subject));
+
+        // GetCondition must agree with Can for every instance it could be evaluated against.
+        if (subject.HasClaims)
+        {
+            var resolver = new ConditionResolver(config.Operators);
+            Assert.Equal(expected, resolver.Evaluate(subject.Claims, policy.GetCondition((string)check[0]!, subject)));
+        }
     }
 
     // Only the host application can implement a custom operator; a fixture's
