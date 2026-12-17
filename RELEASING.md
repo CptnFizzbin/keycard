@@ -12,7 +12,9 @@ see [Adding a new implementation](#adding-a-new-implementation).
 | Implementation | Package                                    | Tag format        |
 |----------------|--------------------------------------------|-------------------|
 | Java           | Maven - `com.cptnfizzbin:keycard`          | `java-core@X.Y.Z` |
-| .NET           | NuGet - `CptnFizzbin.Keycard` (+ `.Json`, `.Yaml`) | `dotnet-core@X.Y.Z` |
+| .NET           | NuGet - `CptnFizzbin.Keycard`              | `dotnet-core@X.Y.Z` |
+| .NET (JSON)    | NuGet - `CptnFizzbin.Keycard.Json`         | `dotnet-json@X.Y.Z` |
+| .NET (YAML)    | NuGet - `CptnFizzbin.Keycard.Yaml`         | `dotnet-yaml@X.Y.Z` |
 | JS/TS          | NPM - `@cptn-fizzbin/keycard-js-core`      | `js-core@X.Y.Z`   |
 | JS/TS (Knex)   | NPM - `@cptn-fizzbin/keycard-js-knex`      | `js-knex@X.Y.Z`   |
 
@@ -133,7 +135,9 @@ Then:
 git add -A && git commit -m "Release: <summary>"
 # open a PR, merge to main, then on main:
 git tag java-core@1.2.3 && git push origin java-core@1.2.3   # if Java changed
-git tag dotnet-core@1.2.3 && git push origin dotnet-core@1.2.3 # if .NET changed
+git tag dotnet-core@1.2.3 && git push origin dotnet-core@1.2.3 # if .NET core changed
+git tag dotnet-json@1.2.3 && git push origin dotnet-json@1.2.3 # if .NET JSON changed
+git tag dotnet-yaml@1.2.3 && git push origin dotnet-yaml@1.2.3 # if .NET YAML changed
 git tag js-core@1.2.3   && git push origin js-core@1.2.3     # if JS changed
 git tag js-knex@1.2.3   && git push origin js-knex@1.2.3     # if JS Knex changed
 ```
@@ -214,14 +218,23 @@ needed to release it.
    three with GPG, and uploads + auto-publishes them to Maven Central via the
    `central-publishing-maven-plugin`.
 
-**`publish-dotnet.yml`** (on `dotnet-core@*` tag push):
+**`publish-dotnet.yml`** (on any `dotnet-*@*` tag push - `dotnet-core@*`,
+`dotnet-json@*`, `dotnet-yaml@*`):
 
-1. Runs `dotnet test` as a release gate.
-2. Packs `CptnFizzbin.Keycard`, `CptnFizzbin.Keycard.Json` and
-   `CptnFizzbin.Keycard.Yaml` with the version from the tag, so all three
-   always release together at the same version.
-3. Pushes the `.nupkg` files to nuget.org with `dotnet nuget push`
-   (`--skip-duplicate`, so re-running a partly failed release is safe).
+1. Resolves the project from the tag name (`dotnet-core` is
+   `CptnFizzbin.Keycard`, `dotnet-json` is `CptnFizzbin.Keycard.Json`,
+   `dotnet-yaml` is `CptnFizzbin.Keycard.Yaml`) and runs `dotnet test` as a
+   release gate.
+2. Sets `<Version>` in that project's `.csproj` from the tag. (Not
+   `-p:Version`, which would also restamp the core project that Json and Yaml
+   reference, and with it their dependency range on the core package.)
+3. Packs that one project and pushes its `.nupkg` to nuget.org with
+   `dotnet nuget push` (`--skip-duplicate`, so re-running a partly failed
+   release is safe).
+
+Json and Yaml depend on the core package at the version committed in
+`Keycard.csproj`, so release `dotnet-core` first whenever they need new core
+changes.
 
 **`publish-js.yml`** (on any `js-*@*` tag push - `js-core@*`, `js-knex@*`, ...):
 

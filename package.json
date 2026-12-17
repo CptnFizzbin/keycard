@@ -4,6 +4,8 @@
   "private": true,
   "workspaces": [
     "impl/*",
+    "impl/dotnet/src/Keycard.Json",
+    "impl/dotnet/src/Keycard.Yaml",
     "website"
   ],
   "scripts": {

@@ -25,7 +25,7 @@ function checkPackages(): string[] {
   const problems: string[] = []
   const rootLicense = readFileSync("LICENSE", "utf8")
 
-  const manifests = execFileSync("git", ["ls-files", ":(glob)impl/*/package.json"], { encoding: "utf8" })
+  const manifests = execFileSync("git", ["ls-files", ":(glob)impl/*/package.json", ":(glob)impl/dotnet/src/*/package.json"], { encoding: "utf8" })
     .split("\n")
     .filter(Boolean)
 
@@ -33,7 +33,7 @@ function checkPackages(): string[] {
     const dir = manifest.replace(/\/package\.json$/, "")
     const pkg = JSON.parse(readFileSync(manifest, "utf8"))
 
-    if (!rootWorkspaces.includes("impl/*") && !rootWorkspaces.includes(dir)) {
+    if (!rootWorkspaces.includes(dir) && !(dir.split("/").length === 2 && rootWorkspaces.includes("impl/*"))) {
       problems.push(`${dir}: not a root workspace, so changesets won't version it`)
     }
     if (pkg.private) continue

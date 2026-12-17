@@ -7,7 +7,7 @@
  * Prepares every implementation for release (`yarn prepare-release`, from the
  * repo root): runs `changeset version`, then - since changesets only
  * understands package.json - propagates impl/java's new version into pom.xml
- * and README.md and impl/dotnet's into Directory.Build.props, and prints the tags to push (see /RELEASING.md). Only edits
+ * and README.md and each .NET package's into its .csproj, and prints the tags to push (see /RELEASING.md). Only edits
  * files; never commits, tags, or pushes.
  */
 import { execSync } from "node:child_process"
@@ -58,13 +58,15 @@ function syncJavaVersion(version: string): string {
   return "pom.xml + README.md"
 }
 
-function syncDotnetVersion(version: string): string {
-  const propsPath = resolve(ROOT, "impl/dotnet/src/Directory.Build.props")
-  writeFileSync(
-    propsPath,
-    replaceOrThrow(readFileSync(propsPath, "utf8"), /(<Version>)[^<]+(<\/Version>)/, `$1${version}$2`, propsPath),
-  )
-  return "Directory.Build.props"
+function syncCsprojVersion(project: string): (version: string) => string {
+  return (version) => {
+    const csprojPath = resolve(ROOT, `impl/dotnet/src/${project}/${project}.csproj`)
+    writeFileSync(
+      csprojPath,
+      replaceOrThrow(readFileSync(csprojPath, "utf8"), /(<Version>)[^<]+(<\/Version>)/, `$1${version}$2`, csprojPath),
+    )
+    return `${project}.csproj`
+  }
 }
 
 const IMPLS: Impl[] = [
@@ -78,7 +80,19 @@ const IMPLS: Impl[] = [
     dir: "impl/dotnet",
     label: "CptnFizzbin.Keycard (.NET, NuGet)",
     tagName: "dotnet-core",
-    syncVersionInto: syncDotnetVersion,
+    syncVersionInto: syncCsprojVersion("Keycard"),
+  },
+  {
+    dir: "impl/dotnet/src/Keycard.Json",
+    label: "CptnFizzbin.Keycard.Json (.NET, NuGet)",
+    tagName: "dotnet-json",
+    syncVersionInto: syncCsprojVersion("Keycard.Json"),
+  },
+  {
+    dir: "impl/dotnet/src/Keycard.Yaml",
+    label: "CptnFizzbin.Keycard.Yaml (.NET, NuGet)",
+    tagName: "dotnet-yaml",
+    syncVersionInto: syncCsprojVersion("Keycard.Yaml"),
   },
   {
     dir: "impl/js",

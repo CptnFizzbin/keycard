@@ -4,7 +4,6 @@
 
   <!-- Settings shared by every published package. -->
   <PropertyGroup>
-    <Version>0.0.1</Version>
     <Authors>cptnfizzbin</Authors>
     <PackageLicenseExpression>MPL-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>

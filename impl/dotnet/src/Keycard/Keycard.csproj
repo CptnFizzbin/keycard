@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Version>0.0.1</Version>
     <RootNamespace>Keycard</RootNamespace>
     <AssemblyName>Keycard</AssemblyName>
     <PackageId>CptnFizzbin.Keycard</PackageId>

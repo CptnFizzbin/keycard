@@ -1751,6 +1751,18 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@cptn-fizzbin/keycard-dotnet-json@workspace:impl/dotnet/src/Keycard.Json":
+  version: 0.0.0-use.local
+  resolution: "@cptn-fizzbin/keycard-dotnet-json@workspace:impl/dotnet/src/Keycard.Json"
+  languageName: unknown
+  linkType: soft
+
+"@cptn-fizzbin/keycard-dotnet-yaml@workspace:impl/dotnet/src/Keycard.Yaml":
+  version: 0.0.0-use.local
+  resolution: "@cptn-fizzbin/keycard-dotnet-yaml@workspace:impl/dotnet/src/Keycard.Yaml"
+  languageName: unknown
+  linkType: soft
+
 "@cptn-fizzbin/keycard-java-core@workspace:impl/java":
   version: 0.0.0-use.local
   resolution: "@cptn-fizzbin/keycard-java-core@workspace:impl/java"
