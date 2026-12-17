@@ -1,3 +1,7 @@
+/*! This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /** A named subject - the Subject position of a rule. `instance` is `undefined` for a bare type check and set by `.wrap()`/`.from()`. */

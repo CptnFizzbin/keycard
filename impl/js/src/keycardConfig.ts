@@ -1,3 +1,7 @@
+/*! This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 import type { Action, ActionsRecord } from "./action/index.ts"
 import type { AnyOperator, OperatorsRecord } from "./conditions/operators/operator.ts"
 import type { Logger } from "./lib/logger.ts"

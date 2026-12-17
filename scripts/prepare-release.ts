@@ -1,4 +1,8 @@
 #!/usr/bin/env -S npx tsx
+/*! This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 /**
  * Prepares every implementation for release (`yarn prepare-release`, from the
  * repo root): runs `changeset version`, then - since changesets only

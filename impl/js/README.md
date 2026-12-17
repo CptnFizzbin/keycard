@@ -211,3 +211,7 @@ the full list.
 - [SPEC.md](../SPEC.md) - Complete specification
 - [TYPE_SAFETY.md](../TYPE_SAFETY.md) - Type safety deep dive
 - [Rust implementation](../rust)
+
+## License
+
+Licensed under [MPL 2.0](LICENSE). You can use this library in closed-source products, but if you distribute modified versions of its files, you must make the source of those files available under the MPL. Please consider sending improvements back as a pull request!
