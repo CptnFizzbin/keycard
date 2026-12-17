@@ -2,7 +2,7 @@
 
 Each KeyCard implementation is released independently, on its own version
 number, by pushing a `<lang>-<package>@X.Y.Z` tag: `<package>` is `core` for
-the core library (`java-core`, `js-core`) and the integration's name for an
+the core library (`java-core`, `js-core`, `dotnet-core`) and the integration's name for an
 add-on package (`js-knex`, `js-express`, ...). Adding a new implementation (Rust, C#,
 Python, ...) means following the same shape, not inventing a new one -
 see [Adding a new implementation](#adding-a-new-implementation).
@@ -12,6 +12,7 @@ see [Adding a new implementation](#adding-a-new-implementation).
 | Implementation | Package                                    | Tag format        |
 |----------------|--------------------------------------------|-------------------|
 | Java           | Maven - `com.cptnfizzbin:keycard`          | `java-core@X.Y.Z` |
+| .NET           | NuGet - `CptnFizzbin.Keycard` (+ `.Json`, `.Yaml`) | `dotnet-core@X.Y.Z` |
 | JS/TS          | NPM - `@cptn-fizzbin/keycard-js-core`      | `js-core@X.Y.Z`   |
 | JS/TS (Knex)   | NPM - `@cptn-fizzbin/keycard-js-knex`      | `js-knex@X.Y.Z`   |
 
@@ -181,6 +182,19 @@ implementation means adding a new subsection here for its registry
    account, which classic tokens don't).
 3. Add it as the repository secret `NPM_AUTH_TOKEN`.
 
+### NuGet (.NET)
+
+1. **Create/use a [nuget.org](https://www.nuget.org) account** that will own the
+   packages. The first push of each package ID (`CptnFizzbin.Keycard`,
+   `CptnFizzbin.Keycard.Json`, `CptnFizzbin.Keycard.Yaml`) creates it under that
+   account, so no namespace verification is needed. Optionally
+   [reserve the `CptnFizzbin.` ID prefix](https://learn.microsoft.com/nuget/nuget-org/id-prefix-reservation)
+   so nobody else can publish packages under it.
+2. **Create an API key**: nuget.org → your account → *API Keys* → *Create*.
+   Set *Select Scopes* to *Push new packages and package versions* and *Glob
+   Pattern* to `CptnFizzbin.Keycard*`, with an expiry you'll remember to renew.
+3. Add it as the repository secret `NUGET_API_KEY`.
+
 Once an implementation's secrets are in place, pushing its tag is all that's
 needed to release it.
 
@@ -193,6 +207,15 @@ needed to release it.
    `impl/java/pom.xml`) builds the jar, sources jar, and javadoc jar, signs all
    three with GPG, and uploads + auto-publishes them to Maven Central via the
    `central-publishing-maven-plugin`.
+
+**`publish-dotnet.yml`** (on `dotnet-core@*` tag push):
+
+1. Runs `dotnet test` as a release gate.
+2. Packs `CptnFizzbin.Keycard`, `CptnFizzbin.Keycard.Json` and
+   `CptnFizzbin.Keycard.Yaml` with the version from the tag, so all three
+   always release together at the same version.
+3. Pushes the `.nupkg` files to nuget.org with `dotnet nuget push`
+   (`--skip-duplicate`, so re-running a partly failed release is safe).
 
 **`publish-js.yml`** (on any `js-*@*` tag push - `js-core@*`, `js-knex@*`, ...):
 

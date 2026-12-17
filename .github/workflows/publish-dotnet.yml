@@ -1,0 +1,50 @@
+name: Publish .NET (NuGet)
+
+# Triggered by pushing a tag like `dotnet-core@1.2.3`. The version after
+# `dotnet-core@` becomes the released version of every package under
+# impl/dotnet/src (it does not need to match the <Version> committed in
+# Directory.Build.props — that value is overwritten below).
+on:
+  push:
+    tags:
+      - "dotnet-core@*"
+
+defaults:
+  run:
+    working-directory: impl/dotnet
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Derive release version from tag
+        id: version
+        working-directory: .
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#dotnet-core@}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag '$TAG' does not match dotnet-core@X.Y.Z" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Test
+        run: dotnet test --configuration Release
+
+      - name: Pack
+        run: |
+          for project in Keycard Keycard.Json Keycard.Yaml; do
+            dotnet pack "src/$project/$project.csproj" --configuration Release --output nupkgs -p:Version=${{ steps.version.outputs.version }}
+          done
+
+      - name: Publish to NuGet
+        run: dotnet nuget push "nupkgs/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
