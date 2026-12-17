@@ -126,6 +126,7 @@ Then:
 git add -A && git commit -m "Release: <summary>"
 # open a PR, merge to main, then on main:
 git tag java-core@1.2.3 && git push origin java-core@1.2.3   # if Java changed
+git tag dotnet-core@1.2.3 && git push origin dotnet-core@1.2.3 # if .NET changed
 git tag js-core@1.2.3   && git push origin js-core@1.2.3     # if JS changed
 git tag js-knex@1.2.3   && git push origin js-knex@1.2.3     # if JS Knex changed
 ```
