@@ -1745,6 +1745,12 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@cptn-fizzbin/keycard-dotnet-core@workspace:impl/dotnet":
+  version: 0.0.0-use.local
+  resolution: "@cptn-fizzbin/keycard-dotnet-core@workspace:impl/dotnet"
+  languageName: unknown
+  linkType: soft
+
 "@cptn-fizzbin/keycard-java-core@workspace:impl/java":
   version: 0.0.0-use.local
   resolution: "@cptn-fizzbin/keycard-java-core@workspace:impl/java"

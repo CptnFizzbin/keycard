@@ -1,0 +1,6 @@
+{
+  "name": "@cptn-fizzbin/keycard-dotnet-core",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Version/changelog tracking only - this package is never published to npm. The actual artifacts (CptnFizzbin.Keycard and friends) are published to NuGet; see /RELEASING.md."
+}
