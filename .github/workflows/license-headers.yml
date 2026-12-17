@@ -21,10 +21,5 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Check MPL 2.0 headers
+      - name: Check MPL 2.0 headers and package licenses
         run: yarn check:headers
-
-      - name: Check LICENSE copies
-        run: |
-          cmp LICENSE impl/js/LICENSE
-          cmp LICENSE impl/js-knex/LICENSE

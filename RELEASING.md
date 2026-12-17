@@ -34,6 +34,12 @@ driven by a per-implementation checklist:
    one - use that instead, as `impl/js` does.)
 3. **Add it to the root `package.json`'s `"workspaces"` array** so changesets
    discovers it.
+   Every package under `impl/` - core implementations and add-on packages
+   (plugins, integrations) alike - is tracked by changesets this way, so each
+   one gets its own version, changelog and tag.
+   If it's published to npm, also set `"license": "MPL-2.0"`, a `repository`
+   with its `directory`, and ship a copy of the root `LICENSE` in its package
+   directory.
 4. **Pick its tag name** (`<lang>-core`, or `<lang>-<integration>` for an
    add-on package), add an entry with that `tagName` to the `IMPLS` array in
    [`scripts/prepare-release.ts`](scripts/prepare-release.ts), and wire it into
