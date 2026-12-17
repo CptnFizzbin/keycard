@@ -1,9 +1,13 @@
 #!/usr/bin/env -S npx tsx
+/*! This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 /**
  * Prepares every implementation for release (`yarn prepare-release`, from the
  * repo root): runs `changeset version`, then - since changesets only
  * understands package.json - propagates impl/java's new version into pom.xml
- * and README.md, and prints the tags to push (see /RELEASING.md). Only edits
+ * and README.md and each .NET package's into its .csproj, and prints the tags to push (see /RELEASING.md). Only edits
  * files; never commits, tags, or pushes.
  */
 import { execSync } from "node:child_process"
@@ -18,7 +22,8 @@ interface Impl {
   label: string
   /** Release tag name, `<lang>-<package>`; its publish-*.yml triggers on `<tagName>@<version>`. */
   tagName: string
-  syncVersionInto?: (version: string) => void
+  /** Writes `version` into the implementation's own build files; returns the names of the files it updated. */
+  syncVersionInto?: (version: string) => string
 }
 
 function readJson(path: string): { version: string } {
@@ -32,7 +37,7 @@ function replaceOrThrow(source: string, pattern: RegExp, replacement: string, fi
   return source.replace(pattern, replacement)
 }
 
-function syncJavaVersion(version: string): void {
+function syncJavaVersion(version: string): string {
   const pomPath = resolve(ROOT, "impl/java/pom.xml")
   const pomVersionPattern = /(<artifactId>keycard<\/artifactId>\s*\n\s*<version>)[^<]+(<\/version>)/
   writeFileSync(
@@ -50,6 +55,18 @@ function syncJavaVersion(version: string): void {
     readmePath,
   )
   writeFileSync(readmePath, readme)
+  return "pom.xml + README.md"
+}
+
+function syncCsprojVersion(project: string): (version: string) => string {
+  return (version) => {
+    const csprojPath = resolve(ROOT, `impl/dotnet/src/${project}/${project}.csproj`)
+    writeFileSync(
+      csprojPath,
+      replaceOrThrow(readFileSync(csprojPath, "utf8"), /(<Version>)[^<]+(<\/Version>)/, `$1${version}$2`, csprojPath),
+    )
+    return `${project}.csproj`
+  }
 }
 
 const IMPLS: Impl[] = [
@@ -58,6 +75,24 @@ const IMPLS: Impl[] = [
     label: "com.cptnfizzbin:keycard (Java, published to Maven Central)",
     tagName: "java-core",
     syncVersionInto: syncJavaVersion,
+  },
+  {
+    dir: "impl/dotnet",
+    label: "CptnFizzbin.Keycard (.NET, NuGet)",
+    tagName: "dotnet-core",
+    syncVersionInto: syncCsprojVersion("Keycard"),
+  },
+  {
+    dir: "impl/dotnet/src/Keycard.Json",
+    label: "CptnFizzbin.Keycard.Json (.NET, NuGet)",
+    tagName: "dotnet-json",
+    syncVersionInto: syncCsprojVersion("Keycard.Json"),
+  },
+  {
+    dir: "impl/dotnet/src/Keycard.Yaml",
+    label: "CptnFizzbin.Keycard.Yaml (.NET, NuGet)",
+    tagName: "dotnet-yaml",
+    syncVersionInto: syncCsprojVersion("Keycard.Yaml"),
   },
   {
     dir: "impl/js",
@@ -92,8 +127,8 @@ if (changed.length === 0) {
 console.log("\nSyncing bumped versions into non-npm files...")
 for (const { impl, from, to } of changed) {
   if (impl.syncVersionInto) {
-    impl.syncVersionInto(to)
-    console.log(`  ${impl.dir}: ${from} -> ${to} (pom.xml + README.md updated)`)
+    const updated = impl.syncVersionInto(to)
+    console.log(`  ${impl.dir}: ${from} -> ${to} (${updated} updated)`)
   } else {
     console.log(`  ${impl.dir}: ${from} -> ${to}`)
   }

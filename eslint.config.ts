@@ -1,8 +1,13 @@
+/*! This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 import js from "@eslint/js"
 import stylistic from "@stylistic/eslint-plugin"
 import { defineConfig, globalIgnores } from "eslint/config"
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript"
 import checkFile from "eslint-plugin-check-file"
+import headers from "eslint-plugin-headers"
 import { importX } from "eslint-plugin-import-x"
 import globals from "globals"
 import tseslint from "typescript-eslint"
@@ -28,6 +33,7 @@ export default defineConfig([
   {
     plugins: {
       "check-file": checkFile,
+      headers,
     },
     languageOptions: {
       // TODO: remove the __APP_VERSION__ global - nothing in this repo defines or reads it
@@ -45,6 +51,24 @@ export default defineConfig([
       },
     },
     rules: {
+      "headers/header-format": [
+        "error",
+        {
+          source: "string",
+          style: "jsdoc",
+          // The `/*!` marker makes minifiers and bundlers keep the notice in built output.
+          blockPrefix: "! ",
+          blockSuffix: "",
+          linePrefix: "",
+          trailingNewlines: 2,
+          content: [
+            "This Source Code Form is subject to the terms of the Mozilla Public",
+            " * License, v. 2.0. If a copy of the MPL was not distributed with this",
+            " * file, You can obtain one at https://mozilla.org/MPL/2.0/. ",
+          ].join("\n"),
+        },
+      ],
+
       ...{
         "check-file/filename-naming-convention": [
           "error",

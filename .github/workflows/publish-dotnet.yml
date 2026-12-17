@@ -1,0 +1,67 @@
+name: Publish .NET (NuGet)
+
+# Triggered by pushing a tag like `dotnet-core@1.2.3`, `dotnet-json@1.2.3` or
+# `dotnet-yaml@1.2.3`: the part before `@` names the package (`dotnet-core` is
+# CptnFizzbin.Keycard, `dotnet-<name>` is CptnFizzbin.Keycard.<Name>), and the
+# version after it becomes that package's released version (it does not need to
+# match the <Version> committed in its .csproj — that value is overwritten
+# below).
+on:
+  push:
+    tags:
+      - "dotnet-*@*"
+
+defaults:
+  run:
+    working-directory: impl/dotnet
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Derive package and release version from tag
+        id: release
+        working-directory: .
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          NAME="${TAG%@*}"
+          VERSION="${TAG#*@}"
+          case "$NAME" in
+            dotnet-core) PROJECT="Keycard" ;;
+            dotnet-json) PROJECT="Keycard.Json" ;;
+            dotnet-yaml) PROJECT="Keycard.Yaml" ;;
+            *)
+              echo "Tag '$TAG' names no .NET package (expected dotnet-core, dotnet-json or dotnet-yaml)" >&2
+              exit 1
+              ;;
+          esac
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag '$TAG' does not match $NAME@X.Y.Z" >&2
+            exit 1
+          fi
+          echo "project=$PROJECT" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Test
+        run: dotnet test --configuration Release
+
+      # Edited in the .csproj rather than passed as `-p:Version`: a global
+      # property would also stamp the version onto the Keycard project that
+      # Keycard.Json / Keycard.Yaml reference, and so onto their dependency
+      # range on the core package.
+      - name: Set release version
+        run: sed -i -E 's#<Version>[^<]+</Version>#<Version>${{ steps.release.outputs.version }}</Version>#' src/${{ steps.release.outputs.project }}/${{ steps.release.outputs.project }}.csproj
+
+      - name: Pack
+        run: dotnet pack src/${{ steps.release.outputs.project }}/${{ steps.release.outputs.project }}.csproj --configuration Release --output nupkgs
+
+      - name: Publish to NuGet
+        run: dotnet nuget push "nupkgs/CptnFizzbin.${{ steps.release.outputs.project }}.${{ steps.release.outputs.version }}.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}

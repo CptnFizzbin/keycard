@@ -1,3 +1,7 @@
+/*! This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 // The @ts-expect-error and expectTypeOf assertions here are checked by
 // `yarn typecheck` (tsc), not at runtime: a directive whose line stops
 // erroring fails the typecheck.
