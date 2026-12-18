@@ -30,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         # One entry per JS package directory under impl/.
-        package: [ js, js-knex ]
+        package: [ js, js-knex, js-express, js-react ]
     defaults:
       run:
         working-directory: impl/${{ matrix.package }}

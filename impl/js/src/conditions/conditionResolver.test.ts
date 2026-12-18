@@ -4,9 +4,9 @@
 
 import { describe, expect, test, vi } from "vitest"
 
-import { ConditionResolver } from "./conditionResolver.ts"
 import { PolicyTypeMismatchError } from "../errors/index.ts"
 import { KeycardContext } from "../keycardContext.ts"
+import { ConditionResolver } from "./conditionResolver.ts"
 import type { Logger } from "../lib/logger.ts"
 import { createOperator } from "./operators/operator.ts"
 

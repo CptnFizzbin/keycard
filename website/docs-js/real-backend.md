@@ -9,9 +9,10 @@ slug: /real-backend
 A larger, more realistic walkthrough than [Examples](./examples.md): a whole
 app's `policy/` module (a dynamic Action/Subject/Operator catalog, JWT-derived
 Policy Claims, and a `buildPolicy()` scoped per request), Express middleware
-enforcing it, and a client-side copy for UX-only gating. The surrounding app
-code (Express routes, a database layer, React) is illustrative only —
-`impl/js` has no dependency on any of it.
+enforcing it with [`@cptn-fizzbin/keycard-js-express`](./express.md), and a
+client-side copy for UX-only gating with
+[`@cptn-fizzbin/keycard-js-react`](./react.md). The rest of the app (routes,
+a database layer) is illustrative only.
 
 ### `policy/catalog.ts`
 
@@ -143,55 +144,43 @@ export function buildPolicy(claims: PolicyClaims) {
 
 ### `http/middleware.ts`
 
+[`@cptn-fizzbin/keycard-js-express`](./express.md) does the enforcement: bind
+it once to how a request's policy is built, then give each route the check it
+needs.
+
 ```typescript
-import type { Request, Response, NextFunction } from "express";
-import { PolicyError, type Action, type Subject } from "@cptn-fizzbin/keycard-js-core";
+import { createPolicyCheckMiddleware } from "@cptn-fizzbin/keycard-js-express";
 import { verifyJwt } from "./auth";
 import { policyClaimsFromJwt } from "../policy/claims";
 import { buildPolicy } from "../policy/buildPolicy";
 
-export function attachPolicy(req: Request, res: Response, next: NextFunction) {
-  const claims = policyClaimsFromJwt(verifyJwt(req.headers.authorization));
-  req.claims = claims;
-  req.policy = buildPolicy(claims); // rebuilt per request - claims differ request to request
-  next();
-}
-
-export function requirePermission(
-  action: Action,
-  loadSubject: (req: Request) => Subject<any> | Promise<Subject<any>>,
-) {
-  return async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      req.policy.require(action, await loadSubject(req));
-      next();
-    } catch (err) {
-      if (err instanceof PolicyError) {
-        return res.status(403).json({ error: err.message });
-      }
-      next(err);
-    }
-  };
-}
+// Rebuilt per request - claims differ request to request
+export const keycard = createPolicyCheckMiddleware({
+  getPolicy: (req) => buildPolicy(policyClaimsFromJwt(verifyJwt(req.headers.authorization))),
+});
 ```
 
 ### `http/routes/tasks.ts`
 
 ```typescript
 import { Router } from "express";
+import { PolicyErrorType } from "@cptn-fizzbin/keycard-js-core";
 import { Actions, Subjects } from "../../policy/catalog";
-import { attachPolicy, requirePermission } from "../middleware";
+import { keycard } from "../middleware";
 import { db } from "../../db";
 
 export const tasks = Router();
-tasks.use(attachPolicy);
 
 tasks.patch(
   "/tasks/:id",
-  requirePermission(Actions.Update, async (req) => {
-    const task = await db.tasks.findOrThrow(req.params.id);
-    const project = await db.projects.findOrThrow(task.projectId);
-    return Subjects.Task.from(task, project);
+  keycard({
+    require: async (req) => {
+      const task = await db.tasks.findOrThrow(req.params.id);
+      const project = await db.projects.findOrThrow(task.projectId);
+      return [Actions.Update, Subjects.Task.from(task, project)];
+    },
+    // Someone who can't edit a task shouldn't learn it exists either
+    errorType: PolicyErrorType.NotFound,
   }),
   async (req, res) => {
     const updated = await db.tasks.update(req.params.id, req.body);
@@ -200,25 +189,57 @@ tasks.patch(
 );
 ```
 
-### `client/policy.tsx`
+### `http/app.ts`
 
-```tsx
+```typescript
+import express from "express";
+import { keycardErrorHandler } from "@cptn-fizzbin/keycard-js-express";
+import { tasks } from "./routes/tasks";
+
+export const app = express();
+app.use(express.json());
+app.use(tasks);
+
+// After the routes: a denied check becomes a 403, or a 404 for NotFound
+app.use(keycardErrorHandler());
+```
+
+### `client/keycard.ts`
+
+```typescript
 // Cross-language payoff: ship the same PolicyDefinition the server built
 // to the browser, so the UI can gate controls without a round trip - the
 // server still re-checks on every write, this is UX only.
 import { Policy } from "@cptn-fizzbin/keycard-js-core";
-import { config, Actions, Subjects } from "../policy/catalog";
+import { createAppKeycard } from "@cptn-fizzbin/keycard-js-react";
+import { config } from "../policy/catalog";
+
+export const { Can, Cannot, PolicyProvider, usePolicy } = createAppKeycard<Policy>();
 
 export async function loadClientPolicy() {
   const def = await fetch("/api/me/policy").then((r) => r.json());
   return new Policy(def, config);
 }
+```
 
-function SaveButton({ policy, task }: { policy: Policy; task: ReturnType<typeof Subjects.Task.from> }) {
-  const allowed = policy.can(Actions.Update, task);
-  return allowed
-    ? <button onClick={saveTask}>Save</button>
-    : <button disabled title="You don't have permission to edit this task">Save</button>;
+### `client/TaskEditor.tsx`
+
+```tsx
+import { Actions, Subjects } from "../policy/catalog";
+import { Can, Cannot } from "./keycard";
+
+// Rendered somewhere below <PolicyProvider policy={await loadClientPolicy()}>
+function SaveButton({ task }: { task: ReturnType<typeof Subjects.Task.from> }) {
+  return (
+    <>
+      <Can action={Actions.Update} subject={task}>
+        <button onClick={saveTask}>Save</button>
+      </Can>
+      <Cannot action={Actions.Update} subject={task}>
+        <button disabled title="You don't have permission to edit this task">Save</button>
+      </Cannot>
+    </>
+  );
 }
 ```
 

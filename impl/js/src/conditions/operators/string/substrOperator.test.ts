@@ -4,9 +4,9 @@
 
 import { describe, expect, test, vi } from "vitest"
 
-import { SubstrOperator } from "./substrOperator.ts"
 import { ConditionResolver } from "../../conditionResolver.ts"
 import type { OperatorContext } from "../operator.ts"
+import { SubstrOperator } from "./substrOperator.ts"
 
 describe("$substr", () => {
   const $substr = SubstrOperator

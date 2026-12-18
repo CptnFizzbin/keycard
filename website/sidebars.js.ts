@@ -6,6 +6,11 @@ const sidebars: SidebarsConfig = {
     "api-reference",
     "examples",
     "real-backend",
+    {
+      type: "category",
+      label: "Integrations",
+      items: ["knex", "express", "react"],
+    },
   ],
 }
 

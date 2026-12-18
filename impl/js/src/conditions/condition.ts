@@ -32,7 +32,8 @@ export type ArrayCondition<TSubject extends unknown[]> =
 
 export type FieldTuple<TSubject extends object, TCustom> = {
   [Key in keyof TSubject]: [
-    Key, TSubject[Key] | FieldValueCondition<TSubject[Key], TCustom>,
+    Key,
+TSubject[Key] | FieldValueCondition<TSubject[Key], TCustom>,
   ]
 }[keyof TSubject]
 
@@ -43,7 +44,7 @@ export type ObjectCondition<TSubject extends object, TCustom> =
 /**
  * The condition applied to a field's value once a field condition (bare-key
  * or `$field`) has narrowed into it: the same shape as {@link Condition}
- * minus {@link ObjectCondition}, since the spec allows only one level of
+ * minus `ObjectCondition`, since the spec allows only one level of
  * field access.
  */
 export type FieldValueCondition<TSubject, TCustom = never> =
@@ -60,8 +61,8 @@ export type FieldLogicCondition<TSubject, TCustom> =
 export type FieldLeafCondition<TSubject> =
   TSubject extends unknown[] ? ArrayCondition<TSubject>
     : TSubject extends PrimitiveValue ? PrimitiveCondition<TSubject>
-      // an object-typed field value can no longer narrow further, but
-      // equality against the whole value is still meaningful
+    // an object-typed field value can no longer narrow further, but
+    // equality against the whole value is still meaningful
       : { $eq: TSubject } | { $ne: TSubject }
 
 export type PrimitiveValue = number | string | boolean | null | undefined

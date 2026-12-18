@@ -17,6 +17,8 @@ see [Adding a new implementation](#adding-a-new-implementation).
 | .NET (YAML)    | NuGet - `CptnFizzbin.Keycard.Yaml`         | `dotnet-yaml@X.Y.Z` |
 | JS/TS          | NPM - `@cptn-fizzbin/keycard-js-core`      | `js-core@X.Y.Z`   |
 | JS/TS (Knex)   | NPM - `@cptn-fizzbin/keycard-js-knex`      | `js-knex@X.Y.Z`   |
+| JS/TS (Express) | NPM - `@cptn-fizzbin/keycard-js-express` | `js-express@X.Y.Z` |
+| JS/TS (React)  | NPM - `@cptn-fizzbin/keycard-js-react`     | `js-react@X.Y.Z`  |
 
 ## Adding a new implementation
 

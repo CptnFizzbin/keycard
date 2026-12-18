@@ -8,7 +8,13 @@ import { describe, expect, test, vi } from "vitest"
 import { Policy } from "./policy.ts"
 import { createAction } from "../action/index.ts"
 import { createOperator } from "../conditions/index.ts"
-import { PolicyError, PolicyLoadException, PolicyVersionException } from "../errors/index.ts"
+import {
+  PolicyError,
+  PolicyForbiddenError,
+  PolicyLoadException,
+  PolicyNotFoundError,
+  PolicyVersionException,
+} from "../errors/index.ts"
 import { createSubject } from "../subject/index.ts"
 import { KEYCARD_POLICY_VERSION } from "../version.ts"
 
@@ -273,6 +279,33 @@ describe("Policy: require() error message", () => {
     expect(() => policy.require(Delete, createSubject("Article"))).toThrow(
       "\"Delete\" is not allowed on this \"Article\"",
     )
+  })
+})
+
+describe("Policy: requireOrForbidden() / requireOrNotFound()", () => {
+  const article = createSubject("Article")
+  const denied = Policy.from({ version: "0.1", rules: [] })
+  const allowed = Policy.from({ version: "0.1", rules: [["allow", "Read", "Article"]] })
+
+  test("throw nothing when allowed", () => {
+    expect(() => allowed.requireOrForbidden(Read, article)).not.toThrow()
+    expect(() => allowed.requireOrNotFound(Read, article)).not.toThrow()
+  })
+
+  test("requireOrForbidden throws a PolicyForbiddenError, a PolicyError", () => {
+    expect(() => denied.requireOrForbidden(Read, article)).toThrow(PolicyForbiddenError)
+    expect(() => denied.requireOrForbidden(Read, article)).toThrow(PolicyError)
+    expect(() => denied.requireOrForbidden(Read, article)).toThrow("\"Read\" is not allowed on this \"Article\"")
+  })
+
+  test("requireOrNotFound throws a PolicyNotFoundError with a not-found message", () => {
+    expect(() => denied.requireOrNotFound(Read, article)).toThrow(PolicyNotFoundError)
+    expect(() => denied.requireOrNotFound(Read, article)).toThrow("Article not found")
+  })
+
+  test("errorMessage overrides the default message", () => {
+    expect(() => denied.requireOrForbidden(Read, article, { errorMessage: "nope" })).toThrow("nope")
+    expect(() => denied.requireOrNotFound(Read, article, { errorMessage: "gone" })).toThrow("gone")
   })
 })
 
