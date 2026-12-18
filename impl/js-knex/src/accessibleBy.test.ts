@@ -2,8 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import type { RuleTuple } from "@cptn-fizzbin/keycard-js-core"
-import { createAction, createSubject, Policy, PolicyBuilder } from "@cptn-fizzbin/keycard-js-core"
+import type { RuleTuple } from "@ot-engtools/keycard/v1"
+import { createAction, createSubject, Policy, PolicyBuilder } from "@ot-engtools/keycard/v1"
 import knex from "knex"
 import { afterAll, describe, expect, test, vi } from "vitest"
 
@@ -108,7 +108,12 @@ describe("accessibleBy", () => {
     const { sql, bindings } = pg("articles").where(accessibleBy(policy, Read, Article)).toSQL().toNative()
 
     // Assert
-    expect(sql).toBe(`select * from "articles" where (("ownerId" is not null and "ownerId" = $1))`)
+    expect(sql).toBe(`SELECT
+                        *
+                      FROM
+                        "articles"
+                      WHERE
+                        (("ownerId" IS NOT NULL AND "ownerId" = $1))`)
     expect(bindings).toEqual([3])
   })
 

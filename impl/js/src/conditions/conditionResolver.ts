@@ -2,14 +2,14 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import type { Condition } from "./condition.ts"
-import { KeycardContext } from "../keycardContext.ts"
-import type { OperatorContext } from "./operators/operator.ts"
 import { PolicyError, PolicyLoadException } from "../errors/index.ts"
 import { PolicyTypeMismatchError } from "../errors/policyTypeMismatchError.ts"
+import { KeycardContext } from "../keycardContext.ts"
 import type { JsonValue } from "../lib/json.ts"
 import type { Logger } from "../lib/logger.ts"
+import type { Condition } from "./condition.ts"
 import { checkField } from "./operators/field/fieldAccess.ts"
+import type { OperatorContext } from "./operators/operator.ts"
 
 /**
  * Evaluates a Conditions tree against a subject, using the built-in operators
@@ -59,7 +59,9 @@ export class ConditionResolver {
       // Not a shorthand for anything (only scalars are shorthand for
       // `$eq`) - reading an array's indices as field names would match by
       // accident, so fail closed instead.
-      this.logger.warn(`Malformed condition: expected an object or a scalar, received an array (${JSON.stringify(condition)}).`)
+      this.logger.warn(
+        `Malformed condition: expected an object or a scalar, received an array (${JSON.stringify(condition)}).`,
+      )
       return false
     }
 

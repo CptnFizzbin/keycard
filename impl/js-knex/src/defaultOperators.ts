@@ -38,14 +38,25 @@ function numericCompare(operator: SqlComparisonOperator): KnexOperator {
       ctx.logger.warn(`Numeric comparison against non-number ${JSON.stringify(value)} translates to FALSE.`)
       return Sql.FALSE
     }
-    return Sql.compare(ctx.column, operator, value)
+    if (POSTGRES_DIALECTS.has(ctx.dialect)) {
+      // Typed explicitly so Postgres can't infer a text parameter from a text column and compare lexically.
+      return Sql.and(Sql.isNotNull(ctx.column), Sql.raw(`?? ${operator} ?::double precision`, [ctx.column, value]))
+    }
+    const comparison = Sql.compare(ctx.column, operator, value)
+    // SQLite orders any text above any number instead of coercing, so a string value would compare true.
+    if (SQLITE_DIALECTS.has(ctx.dialect)) {
+      return Sql.and(Sql.raw("typeof(??) IN ('integer', 'real')", [ctx.column]), comparison)
+    }
+    return comparison
   }
 }
 
 function logicalList(kind: "$and" | "$or"): KnexOperator {
   return (value, ctx) => {
     if (!Array.isArray(value)) {
-      ctx.logger.warn(`${kind} expects an array of conditions, received ${JSON.stringify(value)}; it translates to FALSE.`)
+      ctx.logger.warn(
+        `${kind} expects an array of conditions, received ${JSON.stringify(value)}; it translates to FALSE.`,
+      )
       return Sql.FALSE
     }
     const items = value.map((item) => ctx.translate(item))
@@ -113,7 +124,9 @@ function constant(name: "$always" | "$never", result: SqlCondition): KnexOperato
 
 const $field: KnexOperator = (value, ctx) => {
   if (!Array.isArray(value) || value.length !== 2 || typeof value[0] !== "string") {
-    ctx.logger.warn(`$field expects a [name, condition] tuple, received ${JSON.stringify(value)}; it translates to FALSE.`)
+    ctx.logger.warn(
+      `$field expects a [name, condition] tuple, received ${JSON.stringify(value)}; it translates to FALSE.`,
+    )
     return Sql.FALSE
   }
   return ctx.translateField(value[0], value[1])

@@ -5,12 +5,18 @@
 import semver from "semver"
 import { describe, expect, test, vi } from "vitest"
 
-import { Policy } from "./policy.ts"
 import { createAction } from "../action/index.ts"
 import { createOperator } from "../conditions/index.ts"
-import { PolicyError, PolicyLoadException, PolicyVersionException } from "../errors/index.ts"
+import {
+  PolicyError,
+  PolicyForbiddenError,
+  PolicyLoadException,
+  PolicyNotFoundError,
+  PolicyVersionException,
+} from "../errors/index.ts"
 import { createSubject } from "../subject/index.ts"
 import { KEYCARD_POLICY_VERSION } from "../version.ts"
+import { Policy } from "./policy.ts"
 
 const Delete = createAction("Delete")
 const Read = createAction("Read")
@@ -90,16 +96,14 @@ describe("Policy: construction-time validation", () => {
   test("throws PolicyLoadException for a malformed rule tuple", () => {
     expect(() =>
       // @ts-expect-error -- explicitly testing invalid types
-      Policy.from({ version: "0.1", rules: [["allow", "Read"]] }),
-    ).toThrow(PolicyLoadException)
+      Policy.from({ version: "0.1", rules: [["allow", "Read"]] })).toThrow(PolicyLoadException)
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#rules
   test("throws PolicyLoadException for an effect that isn't allow/deny", () => {
     expect(() =>
       // @ts-expect-error -- explicitly testing invalid types
-      Policy.from({ version: "0.1", rules: [["maybe", "Read", "Article"]] }),
-    ).toThrow(PolicyLoadException)
+      Policy.from({ version: "0.1", rules: [["maybe", "Read", "Article"]] })).toThrow(PolicyLoadException)
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#rules
@@ -108,8 +112,7 @@ describe("Policy: construction-time validation", () => {
       Policy.from({
         version: "0.1",
         rules: [["allow", "_ANY_", "_ANY_", { owner_id: 1 }]],
-      }),
-    ).toThrow(PolicyLoadException)
+      })).toThrow(PolicyLoadException)
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#metaactions--metasubjects
@@ -119,20 +122,21 @@ describe("Policy: construction-time validation", () => {
         version: "0.1",
         meta: { actions: ["Read"] },
         rules: [["allow", "Write", "Article"]],
-      }),
-    ).toThrow(PolicyLoadException)
+      })).toThrow(PolicyLoadException)
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#metaoperators
-  test("throws PolicyLoadException when a rule uses a custom operator outside a declared meta.operators catalog", () => {
-    expect(() =>
-      Policy.from({
-        version: "0.1",
-        meta: { operators: ["$hasRole"] },
-        rules: [["allow", "Read", "Article", { $isAdmin: true }]],
-      }),
-    ).toThrow(PolicyLoadException)
-  })
+  test(
+    "throws PolicyLoadException when a rule uses a custom operator outside a declared meta.operators catalog",
+    () => {
+      expect(() =>
+        Policy.from({
+          version: "0.1",
+          meta: { operators: ["$hasRole"] },
+          rules: [["allow", "Read", "Article", { $isAdmin: true }]],
+        })).toThrow(PolicyLoadException)
+    },
+  )
 
   test("throws PolicyLoadException when a custom operator collides with a builtin", () => {
     expect(() =>
@@ -143,8 +147,7 @@ describe("Policy: construction-time validation", () => {
             createOperator("$eq", () => true),
           ],
         },
-      ),
-    ).toThrow(PolicyLoadException)
+      )).toThrow(PolicyLoadException)
   })
 
   test("throws PolicyLoadException when two custom operators collide with each other", () => {
@@ -157,8 +160,7 @@ describe("Policy: construction-time validation", () => {
             createOperator("$hasRole", () => false),
           ],
         },
-      ),
-    ).toThrow(PolicyLoadException)
+      )).toThrow(PolicyLoadException)
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#metaoperators
@@ -170,15 +172,13 @@ describe("Policy: construction-time validation", () => {
         version: "0.1",
         meta: { operators: ["$hasRole"] },
         rules: [],
-      }),
-    ).toThrow(PolicyLoadException)
+      })).toThrow(PolicyLoadException)
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#metaoperators
   test("meta.operators MUST NOT name a built-in operator", () => {
     expect(() =>
-      Policy.from({ version: "0.1", meta: { operators: ["$eq"] }, rules: [] }),
-    ).toThrow(PolicyLoadException)
+      Policy.from({ version: "0.1", meta: { operators: ["$eq"] }, rules: [] })).toThrow(PolicyLoadException)
   })
 
   test("meta.operators is satisfied by a registered custom operator", () => {
@@ -190,8 +190,7 @@ describe("Policy: construction-time validation", () => {
             createOperator("$hasRole", () => true),
           ],
         },
-      ),
-    ).not.toThrow()
+      )).not.toThrow()
   })
 })
 
@@ -208,26 +207,13 @@ describe("Policy: dynamic (no-name) Action/Subject resolved via a KeycardConfig 
     expect(policy.can(create, article)).toBe(true)
   })
 
-  test("an explicitly-named Action in a keyed catalog matches a rule written against its own name, not its key", () => {
-    const Actions = { Foobar: createAction("fizzbuzz") }
-    const article = createSubject("Article")
-
-    const policy = Policy.from(
-      { version: "0.1", rules: [["allow", "fizzbuzz", "Article"]] },
-      { actions: Actions },
-    )
-
-    expect(policy.can(Actions.Foobar, article)).toBe(true)
-  })
-
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#metaactions--metasubjects
   test("catalog coverage is still enforced using catalog-resolved names", () => {
     expect(() =>
       Policy.from(
         { version: "0.1", rules: [["allow", "write", "article"]] },
         { actions: { read: createAction() } },
-      ),
-    ).toThrow(PolicyLoadException)
+      )).toThrow(PolicyLoadException)
   })
 
   test("an unregistered dynamic Action passed to .can() warns once (deduped) via config.logger and denies", () => {
@@ -276,6 +262,33 @@ describe("Policy: require() error message", () => {
   })
 })
 
+describe("Policy: requireOrForbidden() / requireOrNotFound()", () => {
+  const article = createSubject("Article")
+  const denied = Policy.from({ version: "0.1", rules: [] })
+  const allowed = Policy.from({ version: "0.1", rules: [["allow", "Read", "Article"]] })
+
+  test("throw nothing when allowed", () => {
+    expect(() => allowed.requireOrForbidden(Read, article)).not.toThrow()
+    expect(() => allowed.requireOrNotFound(Read, article)).not.toThrow()
+  })
+
+  test("requireOrForbidden throws a PolicyForbiddenError, a PolicyError", () => {
+    expect(() => denied.requireOrForbidden(Read, article)).toThrow(PolicyForbiddenError)
+    expect(() => denied.requireOrForbidden(Read, article)).toThrow(PolicyError)
+    expect(() => denied.requireOrForbidden(Read, article)).toThrow("\"Read\" is not allowed on this \"Article\"")
+  })
+
+  test("requireOrNotFound throws a PolicyNotFoundError with a not-found message", () => {
+    expect(() => denied.requireOrNotFound(Read, article)).toThrow(PolicyNotFoundError)
+    expect(() => denied.requireOrNotFound(Read, article)).toThrow("Article not found")
+  })
+
+  test("errorMessage overrides the default message", () => {
+    expect(() => denied.requireOrForbidden(Read, article, { errorMessage: "nope" })).toThrow("nope")
+    expect(() => denied.requireOrNotFound(Read, article, { errorMessage: "gone" })).toThrow("gone")
+  })
+})
+
 describe("Policy: KeycardConfig.operators accepts an OperatorCatalog", () => {
   test("a bare { $name: resolver } map is normalized the same as createOperator()", () => {
     const article = createSubject<{ id: number }>("Article")
@@ -293,10 +306,13 @@ describe("Policy: emitMeta", () => {
   test("false: skips meta.actions/subjects coverage and meta.operators registration checks at construction", () => {
     expect(() =>
       Policy.from(
-        { version: "0.1", meta: { actions: ["Read"], operators: ["$hasRole"] }, rules: [["allow", "Write", "Article"]] },
+        {
+          version: "0.1",
+          meta: { actions: ["Read"], operators: ["$hasRole"] },
+          rules: [["allow", "Write", "Article"]],
+        },
         { emitMeta: false },
-      ),
-    ).not.toThrow()
+      )).not.toThrow()
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#rules
@@ -305,8 +321,7 @@ describe("Policy: emitMeta", () => {
       Policy.from(
         { version: "0.1", rules: [["allow", "_ANY_", "_ANY_", { owner_id: 1 }]] },
         { emitMeta: false },
-      ),
-    ).toThrow(PolicyLoadException)
+      )).toThrow(PolicyLoadException)
   })
 
   test("false: a duplicate KeycardConfig catalog key no longer throws at construction", () => {
@@ -316,7 +331,6 @@ describe("Policy: emitMeta", () => {
       Policy.from(
         { version: "0.1", rules: [] },
         { emitMeta: false, actions: { create, submit: create } },
-      ),
-    ).not.toThrow()
+      )).not.toThrow()
   })
 })

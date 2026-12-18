@@ -42,11 +42,11 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@cptn-fizzbin/keycard-js-core": "workspace:^",
+    "@cptn-fizzbin/keycard": "workspace:^",
     "knex": "^3.0.0"
   },
   "devDependencies": {
-    "@cptn-fizzbin/keycard-js-core": "workspace:^",
+    "@cptn-fizzbin/keycard": "workspace:^",
     "@electric-sql/pglite": "^0.5.14",
     "@types/node": "^26.5.0",
     "eslint": "^10.10.0",

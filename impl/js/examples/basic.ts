@@ -2,8 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import type { InferActions, InferSubjects, KeycardConfig } from "../src/index.ts"
-import { createAction, createSubject, Policy, PolicyBuilder } from "../src/index.ts"
+import type { InferActions, InferSubjects, KeycardConfig } from "@cptn-fizzbin/keycard"
+import { createAction, createSubject, Policy, PolicyBuilder } from "@cptn-fizzbin/keycard"
 
 const Actions = {
   create: createAction("create"),
@@ -60,6 +60,9 @@ if (policy.can(Actions.update, othersArticle)) {
 // PolicyDefinitions are plain JSON - a policy built once can be serialized,
 // sent anywhere, and reloaded with the same shared config
 const json = JSON.stringify(policy.def())
+
+// -------- Sent to Client -----------
+
 const def = JSON.parse(json)
 const restoredPolicy = new Policy<AppActions, AppSubjects>(def, config)
 

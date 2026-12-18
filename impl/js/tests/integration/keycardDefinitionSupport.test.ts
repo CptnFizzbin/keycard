@@ -10,12 +10,13 @@ import { describe, expect, test } from "vitest"
 import * as YAML from "yaml"
 
 import { actionArgFor, listYamlFiles, subjectArgFor } from "./fixtureUtils.ts"
-import { KEYCARD_COMPLIANCE_FIXTURES } from "../../paths.ts"
 import type { KeycardConfig, PolicyDefinition } from "../../src/index.ts"
 import { ConditionResolver, createOperator, Policy } from "../../src/index.ts"
 import { KeycardContext } from "../../src/keycardContext.ts"
 import type { JsonObject } from "../../src/lib/json.ts"
 import { KEYCARD_POLICY_SUPPORTED_VERSIONS } from "../../src/version.ts"
+
+const KEYCARD_COMPLIANCE_FIXTURES = path.resolve(import.meta.dirname, "../../fixtures/policy-def")
 
 interface V0Case extends JsonObject {
   name?: string

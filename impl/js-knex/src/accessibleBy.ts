@@ -2,8 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import type { Action, Logger, Policy, Subject } from "@cptn-fizzbin/keycard-js-core"
-import { createAction, createSubject } from "@cptn-fizzbin/keycard-js-core"
+import type { Action, Logger, Policy, Subject } from "@ot-engtools/keycard/v1"
+import { createAction, createSubject } from "@ot-engtools/keycard/v1"
 import type { Knex } from "knex"
 
 import type { ColumnResolver } from "./conditionTranslator.ts"

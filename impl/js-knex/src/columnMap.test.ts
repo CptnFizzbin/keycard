@@ -5,7 +5,7 @@
 // The @ts-expect-error and expectTypeOf assertions here are checked by
 // `yarn typecheck` (tsc), not at runtime: a directive whose line stops
 // erroring fails the typecheck.
-import { createSubject, Policy } from "@cptn-fizzbin/keycard-js-core"
+import { createSubject, Policy } from "@ot-engtools/keycard/v1"
 import knex from "knex"
 import { afterAll, describe, expect, expectTypeOf, test } from "vitest"
 
@@ -44,7 +44,7 @@ describe("ClaimsOf", () => {
 
 describe("ColumnMap", () => {
   test("has an optional string entry for each field of the claims", () => {
-    expectTypeOf<ColumnMap<ArticleClaims>>().toEqualTypeOf<{ readonly ownerId?: string, readonly status?: string }>()
+    expectTypeOf<ColumnMap<ArticleClaims>>().toEqualTypeOf<{ readonly ownerId?: string; readonly status?: string }>()
   })
 
   test("accepts any string key when the claims are unknown", () => {

@@ -4,13 +4,18 @@
 
 import { describe, expect, test, vi } from "vitest"
 
-import { SubstrOperator } from "./substrOperator.ts"
 import { ConditionResolver } from "../../conditionResolver.ts"
 import type { OperatorContext } from "../operator.ts"
+import { SubstrOperator } from "./substrOperator.ts"
 
 describe("$substr", () => {
   const $substr = SubstrOperator
-  const ctx: OperatorContext = { resolveSubcondition: vi.fn(), resolveFieldSubcondition: vi.fn(), canNarrowField: vi.fn(), logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }
+  const ctx: OperatorContext = {
+    resolveSubcondition: vi.fn(),
+    resolveFieldSubcondition: vi.fn(),
+    canNarrowField: vi.fn(),
+    logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  }
 
   describe("literal matching", () => {
     test.each([

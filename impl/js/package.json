@@ -1,5 +1,5 @@
 {
-  "name": "@cptn-fizzbin/keycard-js-core",
+  "name": "@cptn-fizzbin/keycard",
   "version": "0.0.4",
   "description": "Cross-language access control library",
   "author": "Cptn Fizzbin",
@@ -38,6 +38,7 @@
     "build": "tsdown",
     "test": "vitest",
     "lint": "eslint src tests examples *.ts",
+    "fix": "yarn lint --fix",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
