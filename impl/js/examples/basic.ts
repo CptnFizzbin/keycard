@@ -1,3 +1,7 @@
+/*! This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 import type { InferActions, InferSubjects, KeycardConfig } from "../src/index.ts"
 import { createAction, createSubject, Policy, PolicyBuilder } from "../src/index.ts"
 
@@ -25,11 +29,13 @@ const config: KeycardConfig = {
 }
 
 function createUserPolicy(user: { id: number }): Policy<AppActions, AppSubjects> {
-  return new PolicyBuilder<AppActions, AppSubjects>(config)
-    .allow(Actions.create, Subjects.article)
-    .allow(Actions.read, Subjects.article)
-    .allow(Actions.update, Subjects.article, { ownerId: user.id })
-    .build()
+  const { allow, build } = new PolicyBuilder<AppActions, AppSubjects>(config)
+
+  allow(Actions.create, Subjects.article)
+  allow(Actions.read, Subjects.article)
+  allow(Actions.update, Subjects.article, { ownerId: user.id })
+
+  return build()
 }
 
 const policy = createUserPolicy({ id: 5 })

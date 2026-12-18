@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "description": "React components and hooks for checking KeyCard policies",
   "author": "Cptn Fizzbin",
-  "license": "MIT",
+  "license": "MPL-2.0",
   "type": "module",
   "keywords": [
     "authorization",

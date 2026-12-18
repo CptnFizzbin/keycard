@@ -1,3 +1,7 @@
+/*! This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 package com.cptnfizzbin.keycard.builder;
 
 import com.cptnfizzbin.keycard.KeycardConfig;
@@ -47,6 +51,10 @@ public class PolicyBuilder {
         this.config = config;
         this.actionResolution = Catalog.build(config.actions().asMap(), Action::name, Action::dynamic, "action");
         this.subjectResolution = Catalog.build(config.subjects().asMap(), Subject::name, Subject::dynamic, "subject");
+        // Read for their side effect: an unregistered dynamic wildcard throws
+        // here rather than at the first allow()/deny() or buildDef().
+        config.anyAction();
+        config.anySubject();
     }
 
     public PolicyBuilder allow(Action action, Subject<?, ?> subject) {

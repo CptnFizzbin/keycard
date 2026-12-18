@@ -1,6 +1,10 @@
+/*! This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 import type { PolicyDefinition, RuleTuple } from "./policyDefinition.ts"
 import { PolicyValidator } from "./policyValidator.ts"
-import type { DISABLED } from "./wildcards.ts"
+import { RuleIndex } from "./ruleIndex.ts"
 import { effectiveAnyAction, effectiveAnySubject } from "./wildcards.ts"
 import type { AnyAction } from "../action/action.ts"
 import type { Action } from "../action/index.ts"
@@ -43,8 +47,7 @@ export class Policy<
   private readonly ctx: KeycardContext<AnyOperator>
   private readonly definition: PolicyDefinition
   private readonly resolver: ConditionResolver
-  private readonly anyAction: string | typeof DISABLED
-  private readonly anySubject: string | typeof DISABLED
+  private readonly ruleIndex: RuleIndex
   private readonly warnedDynamicIds = new Set<string>()
 
   constructor(
@@ -57,8 +60,11 @@ export class Policy<
     validator.validate(definition)
 
     this.definition = cloneDefinition(definition)
-    this.anyAction = effectiveAnyAction(this.definition.meta)
-    this.anySubject = effectiveAnySubject(this.definition.meta)
+    this.ruleIndex = new RuleIndex(
+      this.definition.rules,
+      effectiveAnyAction(this.definition.meta),
+      effectiveAnySubject(this.definition.meta),
+    )
     this.resolver = new ConditionResolver(this.ctx)
   }
 
@@ -182,17 +188,14 @@ export class Policy<
   }
 
   /** Returns the rules whose action and subject match, wildcards included, in declaration order. */
-  private matchingRules(action: TActions, subject: TSubjects): RuleTuple[] {
+  private matchingRules(action: TActions, subject: TSubjects): readonly RuleTuple[] {
     this.warnIfUnregisteredDynamic(action, this.ctx.actions, "Action", "createAction")
     this.warnIfUnregisteredDynamic(subject, this.ctx.subjects, "Subject", "createSubject")
 
-    const actionName = this.nameOf(this.ctx.actions, action)
-    const subjectName = this.nameOf(this.ctx.subjects, subject)
-    const { anyAction, anySubject } = this
-
-    return this.definition.rules.filter(([, ruleAction, ruleSubject]) =>
-      (ruleAction === actionName || ruleAction === anyAction)
-      && (ruleSubject === subjectName || ruleSubject === anySubject))
+    return this.ruleIndex.matching(
+      this.nameOf(this.ctx.actions, action),
+      this.nameOf(this.ctx.subjects, subject),
+    )
   }
 
   private warnIfUnregisteredDynamic(

@@ -1,3 +1,7 @@
+/*! This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 package com.cptnfizzbin.keycard;
 
 import com.cptnfizzbin.keycard.action.Action;
@@ -11,6 +15,7 @@ import com.cptnfizzbin.keycard.errors.PolicyLoadException;
 import com.cptnfizzbin.keycard.errors.PolicyVersionException;
 import com.cptnfizzbin.keycard.policy.Policy;
 import com.cptnfizzbin.keycard.policy.PolicyDefinition;
+import com.cptnfizzbin.keycard.policy.WildcardToken;
 import com.cptnfizzbin.keycard.subject.Subject;
 import com.cptnfizzbin.keycard.subject.SubjectCatalog;
 import com.cptnfizzbin.keycard.version.KeyCardVersion;
@@ -263,5 +268,39 @@ public class PolicyValidationTest {
 
         assertTrue(policy.can(new Action("Read"), new Subject<>("AnySubjectName")));
         assertTrue(policy.can(new Action("Read"), new Subject<>("*")));
+    }
+
+    @Test
+    public void keycardConfigAcceptsDynamicWildcardsRegisteredInTheCatalogs() {
+        ActionCatalog actions = new ActionCatalog();
+        Action AnyAction = actions.set("ANY", new Action());
+        Action Create = actions.set("Create", new Action());
+        SubjectCatalog subjects = new SubjectCatalog();
+        Subject<Object, ?> AnySubject = subjects.set("ANY", new Subject<>());
+        Subject<Object, ?> Skill = subjects.set("Skill", new Subject<>());
+
+        KeycardConfig config = new KeycardConfig()
+            .actions(actions)
+            .subjects(subjects)
+            .anyAction(AnyAction)
+            .anySubject(AnySubject);
+
+        PolicyBuilder builder = new PolicyBuilder(config).allow(AnyAction, AnySubject);
+        PolicyDefinition def = builder.buildDef();
+        Policy policy = builder.build();
+
+        assertEquals(new WildcardToken.Named("ANY"), def.meta().anyAction());
+        assertEquals(new WildcardToken.Named("ANY"), def.meta().anySubject());
+        assertTrue(policy.can(Create, Skill));
+        assertTrue(policy.can(AnyAction, AnySubject));
+    }
+
+    @Test
+    public void keycardConfigRejectsAnUnregisteredDynamicWildcard() {
+        KeycardConfig actionConfig = new KeycardConfig().anyAction(new Action());
+        KeycardConfig subjectConfig = new KeycardConfig().anySubject(new Subject<>());
+
+        assertThrows(PolicyArgumentException.class, () -> new PolicyBuilder(actionConfig));
+        assertThrows(PolicyArgumentException.class, () -> new PolicyBuilder(subjectConfig));
     }
 }

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Version>0.0.1</Version>
     <RootNamespace>Keycard</RootNamespace>
     <AssemblyName>Keycard</AssemblyName>
     <PackageId>CptnFizzbin.Keycard</PackageId>
@@ -9,6 +10,10 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Keycard.Tests" />
   </ItemGroup>
 
   <ItemGroup>

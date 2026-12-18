@@ -40,6 +40,10 @@ Derive the `Action` / `Subject` union types that `PolicyBuilder` and
 `new PolicyBuilder(config?)` — `config` is an optional `KeycardConfig`
 (see below), shared with `Policy`.
 
+Its methods are bound to the instance, so destructuring them is the
+recommended style: `const { allow, deny, build } = new PolicyBuilder(config)`.
+Each rule method also returns the builder, so chaining still works.
+
 - `allow(action, subject, condition?)` — allow action
 - `deny(action, subject, condition?)` — deny action
 - `buildDef()` — create a `PolicyDefinition`

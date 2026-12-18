@@ -21,11 +21,13 @@ import { accessibleBy } from "@cptn-fizzbin/keycard-js-knex"
 const Read = createAction("Read")
 const Article = createSubject<{ ownerId: number, status: string }>("Article")
 
-const policy = new PolicyBuilder<typeof Read, typeof Article>()
-  .allow(Read, Article, { status: "published" })
-  .allow(Read, Article, { ownerId: currentUser.id })
-  .deny(Read, Article, { status: "deleted" })
-  .build()
+const { allow, deny, build } = new PolicyBuilder<typeof Read, typeof Article>()
+
+allow(Read, Article, { status: "published" })
+allow(Read, Article, { ownerId: currentUser.id })
+deny(Read, Article, { status: "deleted" })
+
+const policy = build()
 
 const articles = await knex("articles")
   .select("*")
@@ -131,3 +133,7 @@ knex("articles").where(accessibleBy(policy, "Delete", "Article", { operators: { 
 SQL. A translation MUST evaluate to `TRUE` or `FALSE` and never `NULL` (guard
 nullable columns with `Sql.isNotNull(column)`), or negating it with `$not` or a
 deny rule will drop rows it should keep.
+
+## License
+
+Licensed under [MPL 2.0](LICENSE). You can use this library in closed-source products, but if you distribute modified versions of its files, you must make the source of those files available under the MPL. Please consider sending improvements back as a pull request!

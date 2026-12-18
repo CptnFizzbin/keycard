@@ -3,7 +3,16 @@
   "version": "0.0.0",
   "description": "Translate KeyCard policy conditions into Knex where clauses",
   "author": "Cptn Fizzbin",
-  "license": "MIT",
+  "license": "MPL-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CptnFizzbin/keycard.git",
+    "directory": "impl/js-knex"
+  },
+  "homepage": "https://github.com/CptnFizzbin/keycard#readme",
+  "bugs": {
+    "url": "https://github.com/CptnFizzbin/keycard/issues"
+  },
   "type": "module",
   "keywords": [
     "authorization",

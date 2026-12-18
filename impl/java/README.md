@@ -292,3 +292,7 @@ Run the example:
 ```bash
 mvn exec:java -Dexec.mainClass="com.cptnfizzbin.keycard.Example"
 ```
+
+## License
+
+Licensed under [MPL 2.0](https://github.com/CptnFizzbin/keycard/blob/main/LICENSE). You can use this library in closed-source products, but if you distribute modified versions of its files, you must make the source of those files available under the MPL. Please consider sending improvements back as a pull request!

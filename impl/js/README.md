@@ -61,10 +61,12 @@ const config: KeycardConfig = {
 
 // Build a policy scoped to one user
 function createUserPolicy(user: {id: number}): Policy<AppActions, AppSubjects> {
-  return new PolicyBuilder<AppActions, AppSubjects>(config)
-    .allow(Actions.create, Subjects.article)
-    .allow(Actions.update, Subjects.article, {ownerId: user.id})
-    .build();
+  const { allow, build } = new PolicyBuilder<AppActions, AppSubjects>(config);
+
+  allow(Actions.create, Subjects.article);
+  allow(Actions.update, Subjects.article, {ownerId: user.id});
+
+  return build();
 }
 
 const policy = createUserPolicy({id: 1});
@@ -142,6 +144,10 @@ and `Policy` expect from an actions or subjects map, e.g.
 `new PolicyBuilder(config?)` - `config` is an optional `KeycardConfig`
 (see below), shared with `Policy`.
 
+Its methods are bound to the instance, so destructuring them is the
+recommended style: `const { allow, deny, build } = new PolicyBuilder(config)`.
+Each rule method also returns the builder, so chaining still works.
+
 - `allow(action, subject, conditions?)` - Allow action
 - `deny(action, subject, conditions?)` - Deny action
 - `buildDef()` - Create PolicyDefinition
@@ -209,7 +215,11 @@ vocabulary (`actions: ActionCatalog`, `subjects: SubjectCatalog` - keyed
 `Record<string, Action | Subject>` catalogs, additive to `meta.actions`/
 `meta.subjects`), custom operators (`operators: AnyOperator[] |
 OperatorCatalog`, either built via `createOperator` or a bare
-`{ $name: resolver }` map), the wildcard tokens (`anyAction`, `anySubject`), a `logger` for diagnostics,
+`{ $name: resolver }` map), the wildcard tokens (`anyAction`, `anySubject` - a token string such as
+`"_ANY_"`, an `Action`/`Subject` standing for the name it serializes as, or
+`null`/`false` to disable; a nameless `createAction()`/`createSubject()` used
+here must also be registered in `actions`/`subjects`, and its catalog key
+becomes the token), a `logger` for diagnostics,
 and field mappers a policy needs, built once instead of kept in sync by
 hand. `emitMeta` (default `true`) gates eager catalog/operator validation
 at construction, plus the diagnostic `meta.actions`/`meta.subjects`/
@@ -235,3 +245,7 @@ the full list.
 
 - [SPEC.md](../../SPEC.md) - Complete specification
 - [Java implementation](../java)
+
+## License
+
+Licensed under [MPL 2.0](LICENSE). You can use this library in closed-source products, but if you distribute modified versions of its files, you must make the source of those files available under the MPL. Please consider sending improvements back as a pull request!

@@ -3,7 +3,16 @@
   "version": "0.0.4",
   "description": "Cross-language access control library",
   "author": "Cptn Fizzbin",
-  "license": "MIT",
+  "license": "MPL-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CptnFizzbin/keycard.git",
+    "directory": "impl/js"
+  },
+  "homepage": "https://github.com/CptnFizzbin/keycard#readme",
+  "bugs": {
+    "url": "https://github.com/CptnFizzbin/keycard/issues"
+  },
   "type": "module",
   "keywords": [
     "authorization",

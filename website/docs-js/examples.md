@@ -53,21 +53,23 @@ policy.can(Actions.update, article);
 ### Multiple conditions
 
 ```typescript
-new PolicyBuilder(config)
-  .allow(Actions.update, Subjects.article, {
-    $and: [
-      {ownerId: userId},
-      {id: {$ne: 1}},
-    ],
-  })
-  .buildDef();
+const { allow, buildDef } = new PolicyBuilder(config);
+
+allow(Actions.update, Subjects.article, {
+  $and: [
+    {ownerId: userId},
+    {id: {$ne: 1}},
+  ],
+});
+
+const definition = buildDef();
 ```
 
 ### Allow, deny, and last-match-wins
 
 `rules` is a single, order-significant list — the *last* rule that matches an
-action/subject/condition wins, so a later `.deny()` can carve an exception out
-of an earlier `.allow()` (or vice versa). This example is self-contained: with
+action/subject/condition wins, so a later `deny()` can carve an exception out
+of an earlier `allow()` (or vice versa). This example is self-contained: with
 no dynamic (no-name) Actions/Subjects in play, `PolicyBuilder` doesn't need a
 `KeycardConfig` at all.
 
@@ -85,12 +87,14 @@ const Subjects = {
 } as const;
 
 function policyForUser(user: { id: number }) {
-  return new PolicyBuilder()
-    .allow(Actions.create, Subjects.article)
-    .allow(Actions.update, Subjects.article, { ownerId: user.id })
-    .allow(Actions.delete, Subjects.article, { ownerId: user.id })
-    .deny(Actions.delete, Subjects.article, { status: "published" }) // last match wins: locked once live
-    .build();
+  const { allow, deny, build } = new PolicyBuilder();
+
+  allow(Actions.create, Subjects.article);
+  allow(Actions.update, Subjects.article, { ownerId: user.id });
+  allow(Actions.delete, Subjects.article, { ownerId: user.id });
+  deny(Actions.delete, Subjects.article, { status: "published" }); // last match wins: locked once live
+
+  return build();
 }
 
 const policy = policyForUser({ id: 42 });

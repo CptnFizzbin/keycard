@@ -1,8 +1,7 @@
-/**
- * Canonical `errorType` discriminants for denial errors. Use `NotFound` when
- * revealing the existence of a resource would itself be a leak; use `Forbidden`
- * for all other access-denial cases.
- */
+/*! This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 export enum PolicyErrorType {
   Forbidden = "Forbidden",
   NotFound = "NotFound",
