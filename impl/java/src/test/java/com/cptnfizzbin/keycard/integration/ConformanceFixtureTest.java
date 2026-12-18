@@ -5,8 +5,12 @@
 package com.cptnfizzbin.keycard.integration;
 
 import com.cptnfizzbin.keycard.KeycardConfig;
+import com.cptnfizzbin.keycard.action.Action;
+import com.cptnfizzbin.keycard.conditions.Condition;
+import com.cptnfizzbin.keycard.conditions.ConditionResolver;
 import com.cptnfizzbin.keycard.conditions.OperatorCatalog;
 import com.cptnfizzbin.keycard.policy.Policy;
+import com.cptnfizzbin.keycard.subject.Subject;
 import com.cptnfizzbin.keycard.version.KeyCardVersion;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -19,6 +23,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static org.junit.Assert.assertEquals;
@@ -66,5 +71,17 @@ public class ConformanceFixtureTest {
         Policy policy = new Policy(suite.definition(), config);
 
         assertEquals(testCase.name(), testCase.expected(), FixtureUtils.resolve(policy, testCase));
+
+        // getCondition must agree with can() for every instance it could be evaluated against.
+        if (testCase.subjectData() != null) {
+            ConditionResolver resolver = new ConditionResolver(config.operators(), config.logger());
+            Subject<Map<String, Object>, ?> subject = new Subject<>(testCase.subject());
+            Condition<Map<String, Object>> condition = policy.getCondition(new Action(testCase.action()), subject);
+            assertEquals(
+                testCase.name() + " via getCondition " + condition.toMap(),
+                testCase.expected(),
+                resolver.evaluate(testCase.subjectData(), condition)
+            );
+        }
     }
 }
