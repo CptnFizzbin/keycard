@@ -4,7 +4,7 @@
       "commit": "8fc78d7127bae458d672fe795533703b9164846c",
       "computedHash": "daaff549da4c137fd7038f21e8851a2ccfa5d269b53c80d2c9f8b7209bf4db27",
       "installMode": "copy",
-      "ref": "main",
+      "ref": "claude/exciting-darwin-g53wok",
       "skillPath": "skills/domain-modeling/SKILL.md",
       "source": "CptnFizzbin/agent-skills",
       "sourceType": "github"
@@ -13,7 +13,7 @@
       "commit": "8fc78d7127bae458d672fe795533703b9164846c",
       "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
       "installMode": "copy",
-      "ref": "main",
+      "ref": "claude/exciting-darwin-g53wok",
       "skillPath": "skills/grill-me/SKILL.md",
       "source": "CptnFizzbin/agent-skills",
       "sourceType": "github"
@@ -22,7 +22,7 @@
       "commit": "8fc78d7127bae458d672fe795533703b9164846c",
       "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
       "installMode": "copy",
-      "ref": "main",
+      "ref": "claude/exciting-darwin-g53wok",
       "skillPath": "skills/grill-with-docs/SKILL.md",
       "source": "CptnFizzbin/agent-skills",
       "sourceType": "github"
@@ -31,7 +31,7 @@
       "commit": "8fc78d7127bae458d672fe795533703b9164846c",
       "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7",
       "installMode": "copy",
-      "ref": "main",
+      "ref": "claude/exciting-darwin-g53wok",
       "skillPath": "skills/grilling/SKILL.md",
       "source": "CptnFizzbin/agent-skills",
       "sourceType": "github"
