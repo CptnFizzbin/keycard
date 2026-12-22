@@ -2,8 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import type { AnySubject, Subject } from "./subject.ts"
 import { randomId } from "../lib/randomId.ts"
+import type { AnySubject, Subject } from "./subject.ts"
 
 /**
  * Options for the dynamic (no-name) form of `createSubject` - a catalog key

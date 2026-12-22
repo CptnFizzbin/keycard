@@ -5,7 +5,6 @@
 import semver from "semver"
 import { describe, expect, test, vi } from "vitest"
 
-import { Policy } from "./policy.ts"
 import { createAction } from "../action/index.ts"
 import { createOperator } from "../conditions/index.ts"
 import {
@@ -17,6 +16,7 @@ import {
 } from "../errors/index.ts"
 import { createSubject } from "../subject/index.ts"
 import { KEYCARD_POLICY_VERSION } from "../version.ts"
+import { Policy } from "./policy.ts"
 
 const Delete = createAction("Delete")
 const Read = createAction("Read")
@@ -96,16 +96,14 @@ describe("Policy: construction-time validation", () => {
   test("throws PolicyLoadException for a malformed rule tuple", () => {
     expect(() =>
       // @ts-expect-error -- explicitly testing invalid types
-      Policy.from({ version: "0.1", rules: [["allow", "Read"]] }),
-    ).toThrow(PolicyLoadException)
+      Policy.from({ version: "0.1", rules: [["allow", "Read"]] })).toThrow(PolicyLoadException)
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#rules
   test("throws PolicyLoadException for an effect that isn't allow/deny", () => {
     expect(() =>
       // @ts-expect-error -- explicitly testing invalid types
-      Policy.from({ version: "0.1", rules: [["maybe", "Read", "Article"]] }),
-    ).toThrow(PolicyLoadException)
+      Policy.from({ version: "0.1", rules: [["maybe", "Read", "Article"]] })).toThrow(PolicyLoadException)
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#rules
@@ -114,8 +112,7 @@ describe("Policy: construction-time validation", () => {
       Policy.from({
         version: "0.1",
         rules: [["allow", "_ANY_", "_ANY_", { owner_id: 1 }]],
-      }),
-    ).toThrow(PolicyLoadException)
+      })).toThrow(PolicyLoadException)
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#metaactions--metasubjects
@@ -125,8 +122,7 @@ describe("Policy: construction-time validation", () => {
         version: "0.1",
         meta: { actions: ["Read"] },
         rules: [["allow", "Write", "Article"]],
-      }),
-    ).toThrow(PolicyLoadException)
+      })).toThrow(PolicyLoadException)
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#metaoperators
@@ -136,8 +132,7 @@ describe("Policy: construction-time validation", () => {
         version: "0.1",
         meta: { operators: ["$hasRole"] },
         rules: [["allow", "Read", "Article", { $isAdmin: true }]],
-      }),
-    ).toThrow(PolicyLoadException)
+      })).toThrow(PolicyLoadException)
   })
 
   test("throws PolicyLoadException when a custom operator collides with a builtin", () => {
@@ -149,8 +144,7 @@ describe("Policy: construction-time validation", () => {
             createOperator("$eq", () => true),
           ],
         },
-      ),
-    ).toThrow(PolicyLoadException)
+      )).toThrow(PolicyLoadException)
   })
 
   test("throws PolicyLoadException when two custom operators collide with each other", () => {
@@ -163,8 +157,7 @@ describe("Policy: construction-time validation", () => {
             createOperator("$hasRole", () => false),
           ],
         },
-      ),
-    ).toThrow(PolicyLoadException)
+      )).toThrow(PolicyLoadException)
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#metaoperators
@@ -176,15 +169,13 @@ describe("Policy: construction-time validation", () => {
         version: "0.1",
         meta: { operators: ["$hasRole"] },
         rules: [],
-      }),
-    ).toThrow(PolicyLoadException)
+      })).toThrow(PolicyLoadException)
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#metaoperators
   test("meta.operators MUST NOT name a built-in operator", () => {
     expect(() =>
-      Policy.from({ version: "0.1", meta: { operators: ["$eq"] }, rules: [] }),
-    ).toThrow(PolicyLoadException)
+      Policy.from({ version: "0.1", meta: { operators: ["$eq"] }, rules: [] })).toThrow(PolicyLoadException)
   })
 
   test("meta.operators is satisfied by a registered custom operator", () => {
@@ -196,8 +187,7 @@ describe("Policy: construction-time validation", () => {
             createOperator("$hasRole", () => true),
           ],
         },
-      ),
-    ).not.toThrow()
+      )).not.toThrow()
   })
 })
 
@@ -232,8 +222,7 @@ describe("Policy: dynamic (no-name) Action/Subject resolved via a KeycardConfig 
       Policy.from(
         { version: "0.1", rules: [["allow", "write", "article"]] },
         { actions: { read: createAction() } },
-      ),
-    ).toThrow(PolicyLoadException)
+      )).toThrow(PolicyLoadException)
   })
 
   test("an unregistered dynamic Action passed to .can() warns once (deduped) via config.logger and denies", () => {
@@ -328,8 +317,7 @@ describe("Policy: emitMeta", () => {
       Policy.from(
         { version: "0.1", meta: { actions: ["Read"], operators: ["$hasRole"] }, rules: [["allow", "Write", "Article"]] },
         { emitMeta: false },
-      ),
-    ).not.toThrow()
+      )).not.toThrow()
   })
 
   // Spec: https://keycard.cptnfizzbin.dev/spec/v0#rules
@@ -338,8 +326,7 @@ describe("Policy: emitMeta", () => {
       Policy.from(
         { version: "0.1", rules: [["allow", "_ANY_", "_ANY_", { owner_id: 1 }]] },
         { emitMeta: false },
-      ),
-    ).toThrow(PolicyLoadException)
+      )).toThrow(PolicyLoadException)
   })
 
   test("false: a duplicate KeycardConfig catalog key no longer throws at construction", () => {
@@ -349,7 +336,6 @@ describe("Policy: emitMeta", () => {
       Policy.from(
         { version: "0.1", rules: [] },
         { emitMeta: false, actions: { create, submit: create } },
-      ),
-    ).not.toThrow()
+      )).not.toThrow()
   })
 })

@@ -4,8 +4,8 @@
 
 import { describe, expect, test } from "vitest"
 
-import { hasField } from "./fieldAccess.ts"
 import { ConditionResolver } from "../../conditionResolver.ts"
+import { hasField } from "./fieldAccess.ts"
 
 class Article {
   constructor(private readonly title: string) {}

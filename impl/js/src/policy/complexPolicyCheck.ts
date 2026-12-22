@@ -2,8 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import type { Policy } from "./policy.ts"
 import { PolicyError, PolicyForbiddenError, PolicyNotFoundError, PolicyErrorType } from "../errors/index.ts"
+import type { Policy } from "./policy.ts"
 
 /** A union of all JavaScript falsy values, so a check can be written as `isOwner && [action, subject]`. */
 export type Falsy = false | 0 | "" | null | undefined
