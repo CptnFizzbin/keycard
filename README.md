@@ -67,7 +67,7 @@ add a new language implementation.
 
 ```
 impl/       Language implementations (one package per language)
-website/    Docusaurus source for keycard.cptnfizzbin.dev, including the
+website/    Codex Docs source for keycard.cptnfizzbin.dev, including the
             normative specification (website/spec/SPEC_V0.md)
 test/       Cross-language conformance fixtures
 ```

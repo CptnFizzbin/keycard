@@ -1,16 +1,10 @@
----
-title: JavaScript
-sidebar_label: Introduction
-slug: /intro
----
-
 # KeyCard for JavaScript
 
-:::warning[Pre-alpha]
-KeyCard is in **pre-alpha**. The API and policy format are still subject to
-breaking changes without notice. It is not yet recommended for production
-use.
-:::
+> **Pre-alpha**
+>
+> KeyCard is in **pre-alpha**. The API and policy format are still subject to
+> breaking changes without notice. It is not yet recommended for production
+> use.
 
 JavaScript access-control library inspired by CASL.js, written in
 TypeScript with full type definitions included. Provides strongly-typed,
@@ -18,7 +12,7 @@ composable authorization policies with compile-time safety for Actions and
 Subjects. Runs in the browser as well as server-side (Node.js and other JS
 runtimes).
 
-New to KeyCard's concepts? Read the language-agnostic **[Guide](/docs/intro)**
+New to KeyCard's concepts? Read the language-agnostic **[Guide](../docs/intro.md)**
 first — Policy Definition, Rules, and the condition language are the same across
 every implementation.
 

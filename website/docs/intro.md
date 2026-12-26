@@ -1,16 +1,10 @@
----
-title: Introduction
-sidebar_label: Introduction
-slug: /intro
----
-
 # KeyCard
 
-:::warning[Pre-alpha]
-KeyCard is in **pre-alpha**. The API, the policy format, and the condition
-language are all still subject to breaking changes without notice. It is not
-yet recommended for production use.
-:::
+> **Pre-alpha**
+>
+> KeyCard is in **pre-alpha**. The API, the policy format, and the condition
+> language are all still subject to breaking changes without notice. It is not
+> yet recommended for production use.
 
 **KeyCard** is a cross-language access-control library, strongly inspired
 by [CASL.js](https://casl.js.org/). It lets you **define** an authorization
@@ -18,13 +12,13 @@ policy once — in one place, in one format — and **enforce** it anywhere:
 server-side, client-side, in a different process, or in a completely different
 programming language.
 
-:::tip[Pick a language]
-This guide covers the language-agnostic concepts: the policy format, the
-condition language, and the evaluation rules every KeyCard implementation must
-follow. For installation instructions and language-specific API docs, use the
-**Language** selector in the navbar above, or jump straight to the
-**[JavaScript](/js/intro)** or **[Java](/java/intro)** guide.
-:::
+> **Pick a language**
+>
+> This guide covers the language-agnostic concepts: the policy format, the
+> condition language, and the evaluation rules every KeyCard implementation must
+> follow. For installation instructions and language-specific API docs, use the
+> **JavaScript** or **Java** links in the header, or jump straight to the
+> **[JavaScript](../docs-js/intro.md)** or **[Java](../docs-java/intro.md)** guide.
 
 ## Why KeyCard
 
@@ -86,6 +80,6 @@ This guide is an informal overview. The exact rule-evaluation algorithm, the
 full condition-operator table, and the catalogue of required edge-case behavior
 live in the normative
 [**v0
-specification**](/spec/v0),
+specification**](../spec/SPEC_V0.md),
 which every language implementation is validated against with a shared
 conformance suite.

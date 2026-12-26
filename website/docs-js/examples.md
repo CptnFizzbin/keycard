@@ -1,9 +1,3 @@
----
-title: Examples
-sidebar_label: Examples
-slug: /examples
----
-
 # Examples (JavaScript)
 
 Every example below builds on the same `Actions`/`Subjects` from the
@@ -117,7 +111,7 @@ instead of property access — handy when a policy-facing field name doesn't mat
 the instance's own shape, like flattening a nested
 `instance.author.name` into a single top-level `authorName` field (recall
 conditions can only narrow one field deep — see
-[Condition Operators](/docs/condition-operators#v1-supports-only-top-level-field-access)):
+[Condition Operators](../docs/condition-operators.md#v1-supports-only-top-level-field-access)):
 
 ```typescript
 interface Post {
@@ -168,13 +162,13 @@ const policy = new Policy(
 );
 ```
 
-:::note
-`PolicyBuilder.allow()`'s `conditions` parameter is typed against the subject's
-real fields (`Condition<Post>` here) — a field that only exists through a
-`SubjectFieldMapper`, like `authorName` above, has no static type, so a
-mapped-only field can't be referenced through `.allow()`'s typed API. Build that
-rule as a plain object instead, as shown above.
-:::
+> **Note**
+>
+> `PolicyBuilder.allow()`'s `conditions` parameter is typed against the subject's
+> real fields (`Condition<Post>` here) — a field that only exists through a
+> `SubjectFieldMapper`, like `authorName` above, has no static type, so a
+> mapped-only field can't be referenced through `.allow()`'s typed API. Build that
+> rule as a plain object instead, as shown above.
 
 ### Custom error handling
 

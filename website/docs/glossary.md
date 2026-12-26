@@ -1,9 +1,3 @@
----
-title: Glossary
-sidebar_label: Glossary
-slug: /glossary
----
-
 # Glossary
 
 Term definitions used throughout the KeyCard docs and spec.

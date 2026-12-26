@@ -1,9 +1,3 @@
----
-title: API Reference
-sidebar_label: API Reference
-slug: /api-reference
----
-
 # API Reference (Java)
 
 ## `ActionFactory`
@@ -78,7 +72,7 @@ Evaluates conditions:
 
 ## `PolicyDefinition`
 
-Serializable policy, per the [spec](/spec/v0):
+Serializable policy, per the [spec](../spec/SPEC_V0.md):
 
 - `getVersion()` — get the SemVer spec version, e.g. `"1.0"`
 - `getMeta()` — get the optional `meta` object (wildcard tokens, catalogues,
@@ -94,7 +88,7 @@ Thrown when a permission check fails with `require()`.
 
 `$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$has`, `$substr`, `$or`,
 `$and`, `$not`, `$always`, `$never`, `$field`, and plain field conditions are all supported — see the
-language-agnostic [Condition Operators](/docs/condition-operators)
+language-agnostic [Condition Operators](../docs/condition-operators.md)
 reference for the full semantics.
 
 ## `Conditions`
@@ -109,7 +103,7 @@ getter for every field referenced this way — e.g. via Lombok's
 `@Getter`, or hand-written. A field resolved only through a
 `SubjectFieldMapper` (no real getter backing it) can't be referenced with
 `Conditions`; build that one as a plain `Map` instead (see
-[SubjectFieldMapper](#subjectfieldmappert--subjectfieldmappercatalog) below).
+[SubjectFieldMapper](#subjectfieldmappert-subjectfieldmappercatalog) below).
 
 ```java
 Conditions.eq(Article::getOwnerId, 1);                    // { ownerId: { $eq: 1 } }
@@ -166,7 +160,7 @@ Policy policy = new PolicyBuilder(config)
 - `actions` / `subjects` — declared vocabulary, **additive** to whatever
   `PolicyBuilder.allow`/`.deny` actually used, or to `meta.actions`/
   `meta.subjects` already on a `PolicyDefinition` a `Policy` is constructed from
-  (catalog enforcement — see [Policy Definition](/docs/policy-definition)).
+  (catalog enforcement — see [Policy Definition](../docs/policy-definition.md)).
 - `operators` — custom operators, used instead of any separately-passed
   `Collection<Operator>`.
 - `mapper` — a `SubjectFieldMapperCatalog`, consulted as a fallback for any
@@ -180,7 +174,7 @@ field whose name doesn't match the instance's own field names (a rename, a
 computed/derived value), or an instance whose fields reflection can't reach. A
 field the mapper doesn't define still falls back to ordinary reflection — and
 the one-level-deep restriction
-(see [Condition Operators](/docs/condition-operators#v1-supports-only-top-level-field-access))
+(see [Condition Operators](../docs/condition-operators.md#v1-supports-only-top-level-field-access))
 still applies to the resolved value.
 
 ```java
@@ -216,5 +210,5 @@ Policy policy = new Policy(policyDef, config);
 
 - [SPEC.md](https://github.com/CptnFizzbin/keycard/blob/main/SPEC.md) — complete
   specification
-- [Guide](/docs/intro) — language-agnostic concepts
-- [JavaScript implementation](/js/intro)
+- [Guide](../docs/intro.md) — language-agnostic concepts
+- [JavaScript implementation](../docs-js/intro.md)

@@ -1,9 +1,3 @@
----
-title: "A Real Backend"
-sidebar_label: "A Real Backend"
-slug: /real-backend
----
-
 # A Real Backend (JavaScript)
 
 A larger, more realistic walkthrough than [Examples](./examples.md): a whole
@@ -104,7 +98,7 @@ export function policyClaimsFromJwt(payload: JwtPayload): PolicyClaims {
 
 Subject Claims mapping lives inline, via `createSubject({ from: ... })`
 — the same `TaskSubject.from(...)`/`ProjectSubject.from(...)` pattern as
-the [Java version](/java/vision-real-backend), so there's no standalone
+the [Java version](../docs-java/vision-real-backend.md), so there's no standalone
 `policy/subjects.ts` translating between an entity and its claims.
 
 ### `policy/buildPolicy.ts`

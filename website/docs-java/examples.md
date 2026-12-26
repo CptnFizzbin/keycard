@@ -1,9 +1,3 @@
----
-title: Examples
-sidebar_label: Examples
-slug: /examples
----
-
 # Examples (Java)
 
 Every example below shares one `KeycardConfig`, built once from the
@@ -77,7 +71,7 @@ instead of reflection — handy when a policy-facing field name doesn't match th
 instance's own shape, like flattening a nested
 `post.getAuthor().getName()` into a single top-level `authorName` field (recall
 conditions can only narrow one field deep — see
-[Condition Operators](/docs/condition-operators#v1-supports-only-top-level-field-access)):
+[Condition Operators](../docs/condition-operators.md#v1-supports-only-top-level-field-access)):
 
 ```java
 SubjectFieldMapper<Post> authorNameMapper = SubjectFieldMapper.<Post>builder()

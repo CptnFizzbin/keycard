@@ -11,7 +11,6 @@ export default defineConfig([
   globalIgnores([
     "**/target/",
     "**/dist/",
-    "**/.docusaurus",
   ]),
   tseslint.configs.recommended,
   js.configs.recommended,
