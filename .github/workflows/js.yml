@@ -35,15 +35,55 @@ jobs:
           # Pushes to main have no base commit and always run the tests.
           changed=true
           if [ -n "$BASE_SHA" ]; then
-            files=$(git diff --name-only "$BASE_SHA...HEAD" -- impl/js 'impl/js-*' test/fixtures/v0 .github/workflows/js.yml package.json eslint.config.ts yarn.lock .yarnrc.yml)
+            files=$(git diff --name-only "$BASE_SHA...HEAD" -- impl/js 'impl/js-*' test/fixtures/v0 .github/workflows/js.yml package.json eslint.config.ts scripts/test-dist.mts yarn.lock .yarnrc.yml)
             [ -n "$files" ] || changed=false
           fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
-  build-and-test:
-    name: ${{ matrix.package }} | node ${{ matrix.node }}
+  # Lint, typecheck and build don't depend on the Node version, so they run once
+  # and every test job reuses the output.
+  build:
+    name: Build | JS
     needs: plan
     if: needs.plan.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Lint
+        run: |
+          status=0
+          for dir in impl/js impl/js-*; do yarn --cwd "$dir" lint || status=1; done
+          exit $status
+
+      - name: Typecheck
+        run: |
+          status=0
+          for dir in impl/js impl/js-*; do yarn --cwd "$dir" typecheck || status=1; done
+          exit $status
+
+      - name: Build
+        run: for dir in impl/js impl/js-*; do yarn --cwd "$dir" build; done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: js-dist
+          path: impl/*/dist
+          if-no-files-found: error
+
+  test:
+    name: ${{ matrix.package }} | node ${{ matrix.node }}
+    needs: [ plan, build ]
     runs-on: ubuntu-latest
     strategy:
       # Every package is tested even when another fails, so one red package
@@ -69,24 +109,22 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Lint
-        run: yarn lint
-
-      - name: Typecheck
-        run: yarn typecheck
-
-      - name: Build
-        run: yarn build
+      - uses: actions/download-artifact@v8
+        with:
+          name: js-dist
+          path: impl
 
       - name: Test
         run: yarn test run
+        env:
+          KEYCARD_TEST_TARGET: dist
 
   # Stable-named gates for the branch ruleset. The test jobs can be skipped and
   # their names follow the matrix, so require these instead. Each gate always
   # runs and fails only when a test job for its own version did.
   test-gate:
     name: Tests | Node ${{ matrix.version }}
-    needs: [ plan, build-and-test ]
+    needs: [ plan, build, test ]
     if: always()
     runs-on: ubuntu-latest
     permissions:
@@ -100,11 +138,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PLAN_RESULT: ${{ needs.plan.result }}
-          TEST_RESULT: ${{ needs.build-and-test.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          TEST_RESULT: ${{ needs.test.result }}
           SUFFIX: " | node ${{ matrix.version }}"
         run: |
           if [ "$PLAN_RESULT" != "success" ]; then
             echo "::error::Planning failed ($PLAN_RESULT)"; exit 1
+          fi
+          # A failed build skips the tests, which would otherwise read as a pass.
+          if [ "$BUILD_RESULT" != "success" ] && [ "$BUILD_RESULT" != "skipped" ]; then
+            echo "::error::Build failed ($BUILD_RESULT)"; exit 1
           fi
           # No tests planned (skipped) or all green.
           if [ "$TEST_RESULT" = "success" ] || [ "$TEST_RESULT" = "skipped" ]; then
