@@ -7,6 +7,7 @@ on:
       - "impl/js/**"
       - "impl/js-*/**"
       - "test/fixtures/v0/**"
+      - ".github/workflows/js.yml"
       - "package.json"
       - "eslint.config.ts"
       - "yarn.lock"
@@ -16,6 +17,7 @@ on:
       - "impl/js/**"
       - "impl/js-*/**"
       - "test/fixtures/v0/**"
+      - ".github/workflows/js.yml"
       - "package.json"
       - "eslint.config.ts"
       - "yarn.lock"
@@ -31,6 +33,8 @@ jobs:
       matrix:
         # One entry per JS package directory under impl/.
         package: [ js, js-knex, js-express, js-react ]
+        # The current Node release and every maintained LTS line.
+        node: [ "22", "24", "26" ]
     defaults:
       run:
         working-directory: impl/${{ matrix.package }}
@@ -39,7 +43,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "26"
+          node-version: ${{ matrix.node }}
 
       - name: Enable corepack
         run: corepack enable

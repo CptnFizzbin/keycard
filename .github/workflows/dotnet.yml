@@ -6,10 +6,12 @@ on:
     paths:
       - "impl/dotnet/**"
       - "test/fixtures/v0/**"
+      - ".github/workflows/dotnet.yml"
   pull_request:
     paths:
       - "impl/dotnet/**"
       - "test/fixtures/v0/**"
+      - ".github/workflows/dotnet.yml"
 
 defaults:
   run:
@@ -18,12 +20,17 @@ defaults:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The current .NET release and every maintained LTS.
+        dotnet: [ "10", "11" ]
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "${{ matrix.dotnet }}.0.x"
 
       - name: Build and test
-        run: dotnet test --configuration Release
+        run: dotnet test --configuration Release -p:TestTargetFramework=net${{ matrix.dotnet }}.0
