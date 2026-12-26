@@ -8,6 +8,9 @@ on:
     tags:
       - "java-core@*"
 
+permissions:
+  contents: read
+
 defaults:
   run:
     working-directory: impl/java
