@@ -13,7 +13,7 @@ jobs:
   # a `paths` filter never reports its checks, which would block any pull request
   # that requires them.
   plan:
-    name: Plan · .NET
+    name: Plan | .NET
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.plan.outputs.changed }}
@@ -35,7 +35,7 @@ jobs:
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
   build-and-test:
-    name: build-and-test · dotnet ${{ matrix.dotnet }}
+    name: build-and-test | dotnet ${{ matrix.dotnet }}
     needs: plan
     if: needs.plan.outputs.changed == 'true'
     runs-on: ubuntu-latest
@@ -71,8 +71,8 @@ jobs:
       fail-fast: false
       matrix:
         gate:
-          - { name: "Tests - .NET 11", suffix: " · dotnet 11" }
-          - { name: "Tests - .NET 10", suffix: " · dotnet 10" }
+          - { name: "Tests | .NET 11", suffix: " | dotnet 11" }
+          - { name: "Tests | .NET 10", suffix: " | dotnet 10" }
     steps:
       - name: Evaluate ${{ matrix.gate.name }}
         env:

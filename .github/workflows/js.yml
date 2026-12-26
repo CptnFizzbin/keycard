@@ -13,7 +13,7 @@ jobs:
   # a `paths` filter never reports its checks, which would block any pull request
   # that requires them.
   plan:
-    name: Plan · JS
+    name: Plan | JS
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.plan.outputs.changed }}
@@ -35,7 +35,7 @@ jobs:
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
   build-and-test:
-    name: ${{ matrix.package }} · node ${{ matrix.node }}
+    name: ${{ matrix.package }} | node ${{ matrix.node }}
     needs: plan
     if: needs.plan.outputs.changed == 'true'
     runs-on: ubuntu-latest
@@ -90,9 +90,9 @@ jobs:
       fail-fast: false
       matrix:
         gate:
-          - { name: "Tests - Node 26", suffix: " · node 26" }
-          - { name: "Tests - Node 24", suffix: " · node 24" }
-          - { name: "Tests - Node 22", suffix: " · node 22" }
+          - { name: "Tests | Node 26", suffix: " | node 26" }
+          - { name: "Tests | Node 24", suffix: " | node 24" }
+          - { name: "Tests | Node 22", suffix: " | node 22" }
     steps:
       - name: Evaluate ${{ matrix.gate.name }}
         env:
