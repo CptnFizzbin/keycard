@@ -4,12 +4,12 @@
 
 import { describe, expect, test } from "vitest"
 
-import { PolicyBuilder } from "./policyBuilder.ts"
 import { createAction } from "../action/index.ts"
 import { createOperator } from "../conditions/index.ts"
 import { PolicyArgumentError } from "../errors/index.ts"
 import { Policy } from "../policy/index.ts"
 import { createSubject } from "../subject/index.ts"
+import { PolicyBuilder } from "./policyBuilder.ts"
 
 describe("PolicyBuilder: meta.actions/subjects/operators are derived from usage", () => {
   test("buildDef() derives actions/subjects/operators from what was actually used", () => {
@@ -55,8 +55,7 @@ describe("PolicyBuilder: meta.actions/subjects/operators are derived from usage"
     expect(() =>
       new PolicyBuilder({ anyAction: "*", anySubject: "*" })
         // @ts-expect-error -- specifically testing an invalid type
-        .allow(createAction("*"), createSubject("*"), { owner_id: 1 }),
-    ).toThrow(PolicyArgumentError)
+        .allow(createAction("*"), createSubject("*"), { owner_id: 1 })).toThrow(PolicyArgumentError)
   })
 
   test("accepts an Action/Subject (not just a bare string) for the wildcard options", () => {
@@ -104,7 +103,8 @@ describe("PolicyBuilder: meta.actions/subjects/operators are derived from usage"
   })
 
   test(
-    "KeycardConfig.operators accepts an OperatorCatalog (bare resolver functions) as well as an AnyOperator[]", () => {
+    "KeycardConfig.operators accepts an OperatorCatalog (bare resolver functions) as well as an AnyOperator[]",
+    () => {
       const article = createSubject<{ id: number }>("Article")
 
       const policy = new PolicyBuilder({ operators: { $hasRole: () => true } })
@@ -112,7 +112,8 @@ describe("PolicyBuilder: meta.actions/subjects/operators are derived from usage"
         .build()
 
       expect(policy.can(createAction("Read"), article.wrap({ id: 1 }))).toBe(true)
-    })
+    },
+  )
 })
 
 describe("PolicyBuilder: dynamic (no-name) Action/Subject resolved via a KeycardConfig catalog", () => {
@@ -132,8 +133,7 @@ describe("PolicyBuilder: dynamic (no-name) Action/Subject resolved via a Keycard
     const article = createSubject("Article")
 
     expect(() =>
-      new PolicyBuilder({ actions: { update: createAction() } }).allow(create, article),
-    ).toThrow(PolicyArgumentError)
+      new PolicyBuilder({ actions: { update: createAction() } }).allow(create, article)).toThrow(PolicyArgumentError)
   })
 
   test("allow() throws PolicyArgumentError for a dynamic Subject never registered in the catalog", () => {
@@ -165,14 +165,16 @@ describe("PolicyBuilder: dynamic (no-name) Action/Subject resolved via a Keycard
 
 describe("PolicyBuilder: emitMeta", () => {
   test(
-    "defaults to true - meta.actions/subjects/operators are emitted, and catalog/registration errors are eager", () => {
+    "defaults to true - meta.actions/subjects/operators are emitted, and catalog/registration errors are eager",
+    () => {
       const def = new PolicyBuilder().allow(createAction("Read"), createSubject("Article")).buildDef()
 
       expect(def.meta?.actions).toEqual(["Read"])
       expect(def.meta?.subjects).toEqual(["Article"])
 
       expect(() => new PolicyBuilder().allow(createAction(), createSubject("Article"))).toThrow(PolicyArgumentError)
-    })
+    },
+  )
 
   test(
     "false: meta.actions/subjects/operators are omitted, but functional anyAction/anySubject overrides are still emitted",
@@ -193,16 +195,14 @@ describe("PolicyBuilder: emitMeta", () => {
     const article = createSubject()
 
     expect(() =>
-      new PolicyBuilder({ emitMeta: false }).allow(create, article),
-    ).not.toThrow()
+      new PolicyBuilder({ emitMeta: false }).allow(create, article)).not.toThrow()
   })
 
   test("false: a duplicate catalog key no longer throws at construction", () => {
     const create = createAction()
 
     expect(() =>
-      new PolicyBuilder({ emitMeta: false, actions: { create, submit: create } }),
-    ).not.toThrow()
+      new PolicyBuilder({ emitMeta: false, actions: { create, submit: create } })).not.toThrow()
   })
 })
 

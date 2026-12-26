@@ -4,13 +4,13 @@
 
 import { describe, expect, test } from "vitest"
 
+import { createAction } from "../action/index.ts"
+import { createSubject } from "../subject/index.ts"
 import { Policy } from "./policy.ts"
 import type { Meta, PolicyDefinition, RuleTuple } from "./policyDefinition.ts"
 import { RuleIndex } from "./ruleIndex.ts"
 import type { DISABLED } from "./wildcards.ts"
 import { effectiveAnyAction, effectiveAnySubject } from "./wildcards.ts"
-import { createAction } from "../action/index.ts"
-import { createSubject } from "../subject/index.ts"
 
 const Read = createAction("Read")
 const Write = createAction("Write")

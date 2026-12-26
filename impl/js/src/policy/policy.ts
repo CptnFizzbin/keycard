@@ -2,10 +2,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import type { PolicyDefinition, RuleTuple } from "./policyDefinition.ts"
-import { PolicyValidator } from "./policyValidator.ts"
-import { RuleIndex } from "./ruleIndex.ts"
-import { effectiveAnyAction, effectiveAnySubject } from "./wildcards.ts"
 import type { AnyAction } from "../action/action.ts"
 import type { Action } from "../action/index.ts"
 import { allOf, anyOf, ALWAYS, negate, NEVER } from "../conditions/combineConditions.ts"
@@ -19,6 +15,10 @@ import type { Catalog } from "../lib/catalog.ts"
 import type { JsonObject } from "../lib/json.ts"
 import type { Subject } from "../subject/index.ts"
 import type { AnySubject, InferClaims } from "../subject/subject.ts"
+import type { PolicyDefinition, RuleTuple } from "./policyDefinition.ts"
+import { PolicyValidator } from "./policyValidator.ts"
+import { RuleIndex } from "./ruleIndex.ts"
+import { effectiveAnyAction, effectiveAnySubject } from "./wildcards.ts"
 
 /** Returns a deep copy of `definition`, except `meta.application`, which is kept by reference: it's opaque application data that may not be structured-cloneable. */
 function cloneDefinition(definition: PolicyDefinition): PolicyDefinition {

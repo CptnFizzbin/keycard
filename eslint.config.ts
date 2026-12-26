@@ -173,14 +173,17 @@ export default defineConfig([
       ...{
         "@stylistic/jsx-one-expression-per-line": "off",
         "@stylistic/operator-linebreak": [
-          "error", "before", {
+          "error",
+          "before",
+          {
             overrides: {
               "=": "after",
               "+=": "after",
               "-=": "after",
               "*=": "after",
             },
-          }],
+          },
+        ],
       },
     },
   },
