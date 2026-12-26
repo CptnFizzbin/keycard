@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.plan.outputs.changed }}
+      versions: ${{ steps.plan.outputs.versions }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,6 +27,11 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          # The current Node release and every maintained LTS line.
+          # The test and gate matrices are both built from this list,
+          # written first so the gates keep their names if a later command fails.
+          echo 'versions=["22", "24", "26"]' >> "$GITHUB_OUTPUT"
+
           # Pushes to main have no base commit and always run the tests.
           changed=true
           if [ -n "$BASE_SHA" ]; then
@@ -46,8 +52,7 @@ jobs:
       matrix:
         # One entry per JS package directory under impl/.
         package: [ js, js-knex, js-express, js-react ]
-        # The current Node release and every maintained LTS line.
-        node: [ "22", "24", "26" ]
+        node: ${{ fromJSON(needs.plan.outputs.versions) }}
     defaults:
       run:
         working-directory: impl/${{ matrix.package }}
@@ -80,7 +85,7 @@ jobs:
   # their names follow the matrix, so require these instead. Each gate always
   # runs and fails only when a test job for its own version did.
   test-gate:
-    name: ${{ matrix.gate.name }}
+    name: Tests | Node ${{ matrix.version }}
     needs: [ plan, build-and-test ]
     if: always()
     runs-on: ubuntu-latest
@@ -89,17 +94,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gate:
-          - { name: "Tests | Node 26", suffix: " | node 26" }
-          - { name: "Tests | Node 24", suffix: " | node 24" }
-          - { name: "Tests | Node 22", suffix: " | node 22" }
+        version: ${{ fromJSON(needs.plan.outputs.versions) }}
     steps:
-      - name: Evaluate ${{ matrix.gate.name }}
+      - name: Evaluate Tests | Node ${{ matrix.version }}
         env:
           GH_TOKEN: ${{ github.token }}
           PLAN_RESULT: ${{ needs.plan.result }}
           TEST_RESULT: ${{ needs.build-and-test.result }}
-          SUFFIX: ${{ matrix.gate.suffix }}
+          SUFFIX: " | node ${{ matrix.version }}"
         run: |
           if [ "$PLAN_RESULT" != "success" ]; then
             echo "::error::Planning failed ($PLAN_RESULT)"; exit 1

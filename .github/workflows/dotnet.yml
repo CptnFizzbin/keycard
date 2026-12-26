@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       changed: ${{ steps.plan.outputs.changed }}
+      versions: ${{ steps.plan.outputs.versions }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,6 +27,11 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          # The current .NET release and every maintained LTS.
+          # The test and gate matrices are both built from this list,
+          # written first so the gates keep their names if a later command fails.
+          echo 'versions=["10", "11"]' >> "$GITHUB_OUTPUT"
+
           # Pushes to main have no base commit and always run the tests.
           changed=true
           if [ -n "$BASE_SHA" ]; then
@@ -45,8 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The current .NET release and every maintained LTS.
-        dotnet: [ "10", "11" ]
+        dotnet: ${{ fromJSON(needs.plan.outputs.versions) }}
     steps:
       - uses: actions/checkout@v7
 
@@ -61,7 +66,7 @@ jobs:
   # their names follow the matrix, so require these instead. Each gate always
   # runs and fails only when a test job for its own version did.
   test-gate:
-    name: ${{ matrix.gate.name }}
+    name: Tests | .NET ${{ matrix.version }}
     needs: [ plan, build-and-test ]
     if: always()
     runs-on: ubuntu-latest
@@ -70,16 +75,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gate:
-          - { name: "Tests | .NET 11", suffix: " | dotnet 11" }
-          - { name: "Tests | .NET 10", suffix: " | dotnet 10" }
+        version: ${{ fromJSON(needs.plan.outputs.versions) }}
     steps:
-      - name: Evaluate ${{ matrix.gate.name }}
+      - name: Evaluate Tests | .NET ${{ matrix.version }}
         env:
           GH_TOKEN: ${{ github.token }}
           PLAN_RESULT: ${{ needs.plan.result }}
           TEST_RESULT: ${{ needs.build-and-test.result }}
-          SUFFIX: ${{ matrix.gate.suffix }}
+          SUFFIX: " | dotnet ${{ matrix.version }}"
         run: |
           if [ "$PLAN_RESULT" != "success" ]; then
             echo "::error::Planning failed ($PLAN_RESULT)"; exit 1
