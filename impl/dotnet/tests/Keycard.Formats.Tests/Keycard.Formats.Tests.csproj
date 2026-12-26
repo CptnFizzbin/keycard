@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Lets the suite run on a newer installed runtime when .NET 8 isn't present. -->
+    <!-- Lets the suite run on a newer installed runtime when .NET 10 isn't present. -->
     <RollForward>Major</RollForward>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>

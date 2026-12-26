@@ -91,8 +91,8 @@ jobs:
       - name: Test
         run: |
           dotnet test \
-            tests/Keycard.Tests/bin/Release/net8.0/Keycard.Tests.dll \
-            tests/Keycard.Formats.Tests/bin/Release/net8.0/Keycard.Formats.Tests.dll
+            tests/Keycard.Tests/bin/Release/net10.0/Keycard.Tests.dll \
+            tests/Keycard.Formats.Tests/bin/Release/net10.0/Keycard.Formats.Tests.dll
 
   # Stable-named gates for the branch ruleset. The test jobs can be skipped and
   # their names follow the matrix, so require these instead. Each gate always

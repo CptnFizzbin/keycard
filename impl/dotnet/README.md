@@ -3,7 +3,7 @@
 The C# implementation of [KeyCard](../../README.md): one policy format
 ([`SPEC.md`](../../SPEC.md), normative spec in
 [`SPEC_V0.md`](../../website/spec/SPEC_V0.md)), evaluated the same way in every
-language. It targets `net8.0` and passes the shared conformance fixtures under
+language. It targets `net10.0` and passes the shared conformance fixtures under
 [`test/fixtures`](../../test/fixtures).
 
 ```bash
