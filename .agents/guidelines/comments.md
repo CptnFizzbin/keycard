@@ -82,5 +82,5 @@ version: "19.0",
 - Section labels that group related tests (`// --- KeycardConfig.emitMeta ---`) — like Arrange/Act/Assert, they're
   structure rather than documentation or explanation. Keep them short, put them directly above the first member of
   their group, and only add one when the group isn't already obvious from the names below it.
-- Tool directives such as `// eslint-disable-next-line`, `// @ts-expect-error`, or `// CHECKSTYLE:OFF` — they
+- Tool directives such as `// eslint-disable-next-line` or `// @ts-expect-error` — they
   instruct tooling, not readers.
