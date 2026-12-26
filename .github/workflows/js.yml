@@ -1,30 +1,43 @@
 name: JS
 
 on:
+  pull_request:
   push:
     branches: [ main ]
-    paths:
-      - "impl/js/**"
-      - "impl/js-*/**"
-      - "test/fixtures/v0/**"
-      - ".github/workflows/js.yml"
-      - "package.json"
-      - "eslint.config.ts"
-      - "yarn.lock"
-      - ".yarnrc.yml"
-  pull_request:
-    paths:
-      - "impl/js/**"
-      - "impl/js-*/**"
-      - "test/fixtures/v0/**"
-      - ".github/workflows/js.yml"
-      - "package.json"
-      - "eslint.config.ts"
-      - "yarn.lock"
-      - ".yarnrc.yml"
+
+permissions:
+  contents: read
 
 jobs:
+  # Path filtering happens here rather than on the trigger: a workflow skipped by
+  # a `paths` filter never reports its checks, which would block any pull request
+  # that requires them.
+  plan:
+    name: Plan · JS
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.plan.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: plan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Pushes to main have no base commit and always run the tests.
+          changed=true
+          if [ -n "$BASE_SHA" ]; then
+            files=$(git diff --name-only "$BASE_SHA...HEAD" -- impl/js 'impl/js-*' test/fixtures/v0 .github/workflows/js.yml package.json eslint.config.ts yarn.lock .yarnrc.yml)
+            [ -n "$files" ] || changed=false
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
   build-and-test:
+    name: ${{ matrix.package }} · node ${{ matrix.node }}
+    needs: plan
+    if: needs.plan.outputs.changed == 'true'
     runs-on: ubuntu-latest
     strategy:
       # Every package is tested even when another fails, so one red package
@@ -62,3 +75,48 @@ jobs:
 
       - name: Test
         run: yarn test run
+
+  # Stable-named gates for the branch ruleset. The test jobs can be skipped and
+  # their names follow the matrix, so require these instead. Each gate always
+  # runs and fails only when a test job for its own version did.
+  test-gate:
+    name: ${{ matrix.gate.name }}
+    needs: [ plan, build-and-test ]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        gate:
+          - { name: "Tests - Node 26", suffix: " · node 26" }
+          - { name: "Tests - Node 24", suffix: " · node 24" }
+          - { name: "Tests - Node 22", suffix: " · node 22" }
+    steps:
+      - name: Evaluate ${{ matrix.gate.name }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAN_RESULT: ${{ needs.plan.result }}
+          TEST_RESULT: ${{ needs.build-and-test.result }}
+          SUFFIX: ${{ matrix.gate.suffix }}
+        run: |
+          if [ "$PLAN_RESULT" != "success" ]; then
+            echo "::error::Planning failed ($PLAN_RESULT)"; exit 1
+          fi
+          # No tests planned (skipped) or all green.
+          if [ "$TEST_RESULT" = "success" ] || [ "$TEST_RESULT" = "skipped" ]; then
+            echo "No test failures."; exit 0
+          fi
+          # A cancelled run may have no job for this version to inspect.
+          if [ "$TEST_RESULT" = "cancelled" ]; then
+            echo "::error::Tests were cancelled"; exit 1
+          fi
+          # Some test job failed: only fail this gate if one of *its* jobs did.
+          bad=$(gh api --paginate \
+            "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100" \
+            --jq ".jobs[] | select(.name | endswith(\"$SUFFIX\")) | select(.conclusion != null and .conclusion != \"success\" and .conclusion != \"skipped\") | .name")
+          if [ -n "$bad" ]; then
+            echo "::error::Failing test jobs:"; echo "$bad"; exit 1
+          fi
+          echo "No failures in this category."

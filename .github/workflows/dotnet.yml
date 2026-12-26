@@ -1,25 +1,47 @@
 name: .NET
 
 on:
+  pull_request:
   push:
     branches: [ main ]
-    paths:
-      - "impl/dotnet/**"
-      - "test/fixtures/v0/**"
-      - ".github/workflows/dotnet.yml"
-  pull_request:
-    paths:
-      - "impl/dotnet/**"
-      - "test/fixtures/v0/**"
-      - ".github/workflows/dotnet.yml"
 
-defaults:
-  run:
-    working-directory: impl/dotnet
+permissions:
+  contents: read
 
 jobs:
-  build-and-test:
+  # Path filtering happens here rather than on the trigger: a workflow skipped by
+  # a `paths` filter never reports its checks, which would block any pull request
+  # that requires them.
+  plan:
+    name: Plan · .NET
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.plan.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: plan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Pushes to main have no base commit and always run the tests.
+          changed=true
+          if [ -n "$BASE_SHA" ]; then
+            files=$(git diff --name-only "$BASE_SHA...HEAD" -- impl/dotnet test/fixtures/v0 .github/workflows/dotnet.yml)
+            [ -n "$files" ] || changed=false
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+  build-and-test:
+    name: build-and-test · dotnet ${{ matrix.dotnet }}
+    needs: plan
+    if: needs.plan.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: impl/dotnet
     strategy:
       fail-fast: false
       matrix:
@@ -34,3 +56,47 @@ jobs:
 
       - name: Build and test
         run: dotnet test --configuration Release -p:TestTargetFramework=net${{ matrix.dotnet }}.0
+
+  # Stable-named gates for the branch ruleset. The test jobs can be skipped and
+  # their names follow the matrix, so require these instead. Each gate always
+  # runs and fails only when a test job for its own version did.
+  test-gate:
+    name: ${{ matrix.gate.name }}
+    needs: [ plan, build-and-test ]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        gate:
+          - { name: "Tests - .NET 11", suffix: " · dotnet 11" }
+          - { name: "Tests - .NET 10", suffix: " · dotnet 10" }
+    steps:
+      - name: Evaluate ${{ matrix.gate.name }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAN_RESULT: ${{ needs.plan.result }}
+          TEST_RESULT: ${{ needs.build-and-test.result }}
+          SUFFIX: ${{ matrix.gate.suffix }}
+        run: |
+          if [ "$PLAN_RESULT" != "success" ]; then
+            echo "::error::Planning failed ($PLAN_RESULT)"; exit 1
+          fi
+          # No tests planned (skipped) or all green.
+          if [ "$TEST_RESULT" = "success" ] || [ "$TEST_RESULT" = "skipped" ]; then
+            echo "No test failures."; exit 0
+          fi
+          # A cancelled run may have no job for this version to inspect.
+          if [ "$TEST_RESULT" = "cancelled" ]; then
+            echo "::error::Tests were cancelled"; exit 1
+          fi
+          # Some test job failed: only fail this gate if one of *its* jobs did.
+          bad=$(gh api --paginate \
+            "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100" \
+            --jq ".jobs[] | select(.name | endswith(\"$SUFFIX\")) | select(.conclusion != null and .conclusion != \"success\" and .conclusion != \"skipped\") | .name")
+          if [ -n "$bad" ]; then
+            echo "::error::Failing test jobs:"; echo "$bad"; exit 1
+          fi
+          echo "No failures in this category."
