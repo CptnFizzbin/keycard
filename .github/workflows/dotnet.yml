@@ -40,11 +40,39 @@ jobs:
           fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
-  build-and-test:
-    name: build-and-test | dotnet ${{ matrix.dotnet }}
+  # Compiled once for the libraries' own target framework; every test job runs
+  # those same assemblies.
+  build:
+    name: Build | .NET
     needs: plan
     if: needs.plan.outputs.changed == 'true'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: impl/dotnet
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build
+        run: dotnet build --configuration Release
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dotnet-tests
+          path: impl/dotnet/tests/*/bin/Release
+          if-no-files-found: error
+
+  test:
+    name: test | dotnet ${{ matrix.dotnet }}
+    needs: [ plan, build ]
+    runs-on: ubuntu-latest
+    # The image holds only its own runtime, so the tests can't run on another
+    # one preinstalled on the runner.
+    container: mcr.microsoft.com/dotnet/sdk:${{ matrix.dotnet }}.0
     defaults:
       run:
         working-directory: impl/dotnet
@@ -55,19 +83,23 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/download-artifact@v8
         with:
-          dotnet-version: "${{ matrix.dotnet }}.0.x"
+          name: dotnet-tests
+          path: impl/dotnet/tests
 
-      - name: Build and test
-        run: dotnet test --configuration Release -p:TestTargetFramework=net${{ matrix.dotnet }}.0
+      - name: Test
+        run: |
+          dotnet test \
+            tests/Keycard.Tests/bin/Release/net10.0/Keycard.Tests.dll \
+            tests/Keycard.Formats.Tests/bin/Release/net10.0/Keycard.Formats.Tests.dll
 
   # Stable-named gates for the branch ruleset. The test jobs can be skipped and
   # their names follow the matrix, so require these instead. Each gate always
   # runs and fails only when a test job for its own version did.
   test-gate:
     name: Tests | .NET ${{ matrix.version }}
-    needs: [ plan, build-and-test ]
+    needs: [ plan, build, test ]
     if: always()
     runs-on: ubuntu-latest
     permissions:
@@ -81,11 +113,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PLAN_RESULT: ${{ needs.plan.result }}
-          TEST_RESULT: ${{ needs.build-and-test.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          TEST_RESULT: ${{ needs.test.result }}
           SUFFIX: " | dotnet ${{ matrix.version }}"
         run: |
           if [ "$PLAN_RESULT" != "success" ]; then
             echo "::error::Planning failed ($PLAN_RESULT)"; exit 1
+          fi
+          # A failed build skips the tests, which would otherwise read as a pass.
+          if [ "$BUILD_RESULT" != "success" ] && [ "$BUILD_RESULT" != "skipped" ]; then
+            echo "::error::Build failed ($BUILD_RESULT)"; exit 1
           fi
           # No tests planned (skipped) or all green.
           if [ "$TEST_RESULT" = "success" ] || [ "$TEST_RESULT" = "skipped" ]; then

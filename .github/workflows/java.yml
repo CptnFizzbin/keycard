@@ -41,10 +41,37 @@ jobs:
           fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
-  build-and-test:
-    name: build-and-test | java ${{ matrix.java }}
+  # Compiled once at the release target; every test job runs those same classes.
+  build:
+    name: Build | Java
     needs: plan
     if: needs.plan.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: impl/java
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: impl/java/pom.xml
+
+      - name: Build
+        run: mvn -B verify -DskipTests
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: java-target
+          path: impl/java/target
+          if-no-files-found: error
+
+  test:
+    name: test | java ${{ matrix.java }}
+    needs: [ plan, build ]
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -63,15 +90,22 @@ jobs:
           cache: maven
           cache-dependency-path: impl/java/pom.xml
 
-      - name: Build and test
-        run: mvn -B verify
+      - uses: actions/download-artifact@v8
+        with:
+          name: java-target
+          path: impl/java/target
+
+      # The surefire goal alone, so nothing is recompiled. Without the flag a
+      # missing artifact would pass with no tests run.
+      - name: Test
+        run: mvn -B surefire:test -DfailIfNoTests=true
 
   # Stable-named gates for the branch ruleset. The test jobs can be skipped and
   # their names follow the matrix, so require these instead. Each gate always
   # runs and fails only when a test job for its own version did.
   test-gate:
     name: Tests | Java ${{ matrix.version }}
-    needs: [ plan, build-and-test ]
+    needs: [ plan, build, test ]
     if: always()
     runs-on: ubuntu-latest
     permissions:
@@ -85,11 +119,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PLAN_RESULT: ${{ needs.plan.result }}
-          TEST_RESULT: ${{ needs.build-and-test.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          TEST_RESULT: ${{ needs.test.result }}
           SUFFIX: " | java ${{ matrix.version }}"
         run: |
           if [ "$PLAN_RESULT" != "success" ]; then
             echo "::error::Planning failed ($PLAN_RESULT)"; exit 1
+          fi
+          # A failed build skips the tests, which would otherwise read as a pass.
+          if [ "$BUILD_RESULT" != "success" ] && [ "$BUILD_RESULT" != "skipped" ]; then
+            echo "::error::Build failed ($BUILD_RESULT)"; exit 1
           fi
           # No tests planned (skipped) or all green.
           if [ "$TEST_RESULT" = "success" ] || [ "$TEST_RESULT" = "skipped" ]; then

@@ -1,10 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <!-- CI sets TestTargetFramework to run the suite on each supported .NET version. -->
-    <TargetFramework Condition="'$(TestTargetFramework)' != ''">$(TestTargetFramework)</TargetFramework>
-    <!-- Lets the suite run on a newer installed runtime when .NET 8 isn't present. -->
+    <!-- Lets the suite run on a newer installed runtime when .NET 10 isn't present. -->
     <RollForward>Major</RollForward>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
