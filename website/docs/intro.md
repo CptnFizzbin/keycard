@@ -1,10 +1,10 @@
 # KeyCard
 
-> **Pre-alpha**
->
-> KeyCard is in **pre-alpha**. The API, the policy format, and the condition
-> language are all still subject to breaking changes without notice. It is not
-> yet recommended for production use.
+:::warning[Pre-alpha]
+KeyCard is in **pre-alpha**. The API, the policy format, and the condition
+language are all still subject to breaking changes without notice. It is not
+yet recommended for production use.
+:::
 
 **KeyCard** is a cross-language access-control library, strongly inspired
 by [CASL.js](https://casl.js.org/). It lets you **define** an authorization
@@ -12,13 +12,13 @@ policy once — in one place, in one format — and **enforce** it anywhere:
 server-side, client-side, in a different process, or in a completely different
 programming language.
 
-> **Pick a language**
->
-> This guide covers the language-agnostic concepts: the policy format, the
-> condition language, and the evaluation rules every KeyCard implementation must
-> follow. For installation instructions and language-specific API docs, use the
-> **JavaScript** or **Java** links in the header, or jump straight to the
-> **[JavaScript](../docs-js/intro.md)** or **[Java](../docs-java/intro.md)** guide.
+:::tip[Pick a language]
+This guide covers the language-agnostic concepts: the policy format, the
+condition language, and the evaluation rules every KeyCard implementation must
+follow. For installation instructions and language-specific API docs, use the
+**Language** menu in the header, or jump straight to the
+**[JavaScript](../docs-js/intro.md)** or **[Java](../docs-java/intro.md)** guide.
+:::
 
 ## Why KeyCard
 

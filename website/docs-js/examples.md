@@ -162,13 +162,13 @@ const policy = new Policy(
 );
 ```
 
-> **Note**
->
-> `PolicyBuilder.allow()`'s `conditions` parameter is typed against the subject's
-> real fields (`Condition<Post>` here) — a field that only exists through a
-> `SubjectFieldMapper`, like `authorName` above, has no static type, so a
-> mapped-only field can't be referenced through `.allow()`'s typed API. Build that
-> rule as a plain object instead, as shown above.
+:::note
+`PolicyBuilder.allow()`'s `conditions` parameter is typed against the subject's
+real fields (`Condition<Post>` here) — a field that only exists through a
+`SubjectFieldMapper`, like `authorName` above, has no static type, so a
+mapped-only field can't be referenced through `.allow()`'s typed API. Build that
+rule as a plain object instead, as shown above.
+:::
 
 ### Custom error handling
 
