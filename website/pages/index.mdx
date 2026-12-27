@@ -1,0 +1,91 @@
+---
+title: KeyCard
+sidebar: false
+---
+
+import { Divider, Hero } from "@cptn-fizzbin/codex-docs/ui"
+import { HeroFlow } from "./_parts/heroFlow.tsx"
+import logo from "./logo.svg"
+
+<img src={logo} alt="KeyCard logo" width="96" />
+
+# KeyCard
+
+<Hero
+  title="Cross-language Permissions"
+  tagline="Pre-alpha: the API and policy format may still change without notice."
+  actions={[{ label: "Read the Guide", href: "/docs/intro/" }]}
+>
+  <HeroFlow />
+</Hero>
+
+## Define
+
+Build a policy from a fluent, type-safe `PolicyBuilder` API to create a `Policy` and/or a `PolicyDefinition`.
+
+```java
+// UserPolicy.java
+Action Create = new Action("Create");
+Action Update = new Action("Update");
+Action Delete = new Action("Delete");
+
+Subject<Article, ?> ArticleSubject = new Subject<>("Article");
+
+Policy policy = new PolicyBuilder()
+  .allow(Create, ArticleSubject)
+  .allow(Update, ArticleSubject, Condition.eq(Article::getOwnerId, 1))
+  .allow(Delete, ArticleSubject)
+  .deny(Delete, ArticleSubject, Condition.ne(Article::getStatus, "archived"))
+  .build();
+
+if (policy.can(Create, ArticleSubject))
+  createArticle();
+
+if (policy.can(Update, ArticleSubject.wrap(article)))
+  updateArticle(article);
+
+PolicyDefinition policyDef = policy.getDefinition();
+```
+
+<Divider />
+
+## Serialize
+
+A `PolicyDefinition` is a simple JSON encodable object. Ship it to a browser, a mobile client, or a service in
+another language.
+
+```yaml
+# policy.yaml
+version: "0.1"
+rules:
+  - [ allow, Create, Article ]
+  - [ allow, Update, Article, { ownerId: 1 } ]
+  - [ allow, Delete, Article ]
+  - [ deny, Delete, Article, { status: { $ne: archived } } ]
+```
+
+<Divider />
+
+## Enforce
+
+Read the `PolicyDefinition` into a `Policy` and quickly check permissions.
+
+```typescript
+// policy.ts
+const res = await fetch("/api/user/me/policy.json")
+const policyDef = await res.json() as PolicyDefinition
+const policy = new Policy(policyDef)
+
+// check if user can create an article
+if (policy.can(Actions.Create, Subjects.Article)) {
+  // create article
+}
+
+// check if user can update an article
+if (policy.can(Actions.Update, Subjects.Article.wrap(article))) {
+  // update article
+}
+
+// throws if the user is not allowed to delete the article
+policy.require(Actions.Delete, Subjects.Article.wrap(article))
+```

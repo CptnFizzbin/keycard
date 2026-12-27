@@ -1,9 +1,3 @@
----
-title: Java
-sidebar_label: Introduction
-slug: /intro
----
-
 # KeyCard for Java
 
 :::warning[Pre-alpha]
@@ -14,7 +8,7 @@ breaking changes without notice. It is not yet recommended for production use.
 Cross-language access-control library inspired by CASL.js. Provides type-safe,
 composable authorization policies for the JVM.
 
-New to KeyCard's concepts? Read the language-agnostic **[Guide](/docs/intro)**
+New to KeyCard's concepts? Read the language-agnostic **[Guide](../docs/intro.md)**
 first — Policy Definition, Rules, and the condition language are the same across
 every implementation.
 

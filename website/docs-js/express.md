@@ -1,9 +1,3 @@
----
-title: Express
-sidebar_label: Express
-slug: /express
----
-
 # KeyCard for Express
 
 [Express](https://expressjs.com) middleware for enforcing a KeyCard

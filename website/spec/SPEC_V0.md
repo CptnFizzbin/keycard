@@ -1,9 +1,3 @@
----
-id: spec-v0
-slug: /v0
-title: "V0"
----
-
 # KeyCard Policy Specification — v0.1
 
 This document is the authoritative definition of the `PolicyDefinition`

@@ -1,0 +1,82 @@
+title: KeyCard
+description: "A cross-language access-control library: define your authorization policy once, enforce it anywhere."
+
+paths:
+  "/": ./pages/
+
+outDir: build
+
+server:
+  port: 3000
+
+header:
+  links:
+    - { label: Guide, href: /docs/intro/ }
+    - label: Language
+      items:
+        - { label: JavaScript, href: /js/intro/ }
+        - { label: Java, href: /java/intro/ }
+    - { label: Spec, href: /spec/v0/ }
+    - { label: GitHub, href: "https://github.com/CptnFizzbin/keycard" }
+
+banner:
+  id: pre-alpha-notice
+  text: KeyCard is in pre-alpha. The API and policy format may change without notice. Not yet recommended for production use.
+
+editUrl: https://github.com/CptnFizzbin/keycard/edit/main/website/
+favicon: ./static/favicon.svg
+staticDir: ./static
+
+theme:
+  light:
+    primary: "#7a5a17"
+    secondary: "#0d6e63"
+    background: { default: "#f6ecd9", paper: "#ece0c8" }
+    text: { primary: "#241d14" }
+  dark:
+    primary: "#d9a53b"
+    secondary: "#128f80"
+    background: { default: "#100d0a", paper: "#17130f" }
+    text: { primary: "#e9dfc7" }
+
+footer:
+  copyright: Cptn Fizzbin
+
+nav:
+  - page: index.mdx
+    label: Home
+  - label: Guide
+    path: /docs
+    items:
+      - { page: ../docs/intro.md, label: Introduction }
+      - { page: ../docs/policy-definition.md, label: Policy Definition }
+      - { page: ../docs/condition-operators.md, label: Condition Operators }
+      - { page: ../docs/glossary.md, label: Glossary }
+  - label: JavaScript
+    path: /js
+    items:
+      - { page: ../docs-js/intro.md, label: Introduction }
+      - { page: ../docs-js/api-reference.md, label: API Reference }
+      - { page: ../docs-js/examples.md, label: Examples }
+      - { page: ../docs-js/real-backend.md, label: A Real Backend }
+      - label: Integrations
+        path: /js
+        items:
+          - { page: ../docs-js/knex.md, label: Knex }
+          - { page: ../docs-js/express.md, label: Express }
+          - { page: ../docs-js/react.md, label: React }
+  - label: Java
+    path: /java
+    items:
+      - { page: ../docs-java/intro.md, label: Introduction }
+      - { page: ../docs-java/api-reference.md, label: API Reference }
+      - { page: ../docs-java/examples.md, label: Examples }
+      - label: Vision
+        path: /java
+        items:
+          - { page: ../docs-java/vision-quickstart.md, label: "Vision: Quickstart" }
+          - { page: ../docs-java/vision-real-backend.md, label: "Vision: A Real Backend" }
+  - label: Spec
+    path: /spec
+    items:
+      - { page: ../spec/SPEC_V0.md, label: V0, name: v0 }

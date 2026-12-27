@@ -1,9 +1,3 @@
----
-title: Knex
-sidebar_label: Knex
-slug: /knex
----
-
 # KeyCard for Knex
 
 Turns a KeyCard [`Policy`](./api-reference.md) into a [Knex](https://knexjs.org)

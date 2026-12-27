@@ -30,13 +30,5 @@
     "typescript-7": "npm:typescript@^7.0.2",
     "typescript-eslint": "^8.76.0"
   },
-  "dependenciesMeta": {
-    "@swc/core": {
-      "built": true
-    },
-    "core-js": {
-      "built": true
-    }
-  },
   "packageManager": "yarn@4.19.0"
 }

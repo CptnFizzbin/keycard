@@ -1,9 +1,3 @@
----
-title: Policy Definition
-sidebar_label: Policy Definition
-slug: /policy-definition
----
-
 # Policy Definition
 
 A `PolicyDefinition` (or "PolicyDef") is the JSON-encodable document produced by
@@ -37,7 +31,7 @@ rules:
   matching catalog. A custom-operator catalog (`meta.operators`) and an
   opaque `meta.application` slot for host-application data are also
   available; see
-  the [spec](/spec/v0)
+  the [spec](../spec/SPEC_V0.md)
   for the full `meta` shape.
 - **`rules`** — required. An ordered list of rule tuples, evaluated as described
   below.
@@ -119,4 +113,4 @@ or even on the same continent.
 
 For the exact matching algorithm (including case-sensitivity rules and how
 missing/`null` fields are treated), see
-the [spec](/spec/v0).
+the [spec](../spec/SPEC_V0.md).

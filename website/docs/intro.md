@@ -1,9 +1,3 @@
----
-title: Introduction
-sidebar_label: Introduction
-slug: /intro
----
-
 # KeyCard
 
 :::warning[Pre-alpha]
@@ -22,8 +16,8 @@ programming language.
 This guide covers the language-agnostic concepts: the policy format, the
 condition language, and the evaluation rules every KeyCard implementation must
 follow. For installation instructions and language-specific API docs, use the
-**Language** selector in the navbar above, or jump straight to the
-**[JavaScript](/js/intro)** or **[Java](/java/intro)** guide.
+**Language** menu in the header, or jump straight to the
+**[JavaScript](../docs-js/intro.md)** or **[Java](../docs-java/intro.md)** guide.
 :::
 
 ## Why KeyCard
@@ -86,6 +80,6 @@ This guide is an informal overview. The exact rule-evaluation algorithm, the
 full condition-operator table, and the catalogue of required edge-case behavior
 live in the normative
 [**v0
-specification**](/spec/v0),
+specification**](../spec/SPEC_V0.md),
 which every language implementation is validated against with a shared
 conformance suite.

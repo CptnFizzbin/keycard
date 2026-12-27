@@ -1,13 +1,7 @@
----
-title: "Vision: A Real Backend"
-sidebar_label: "Vision: A Real Backend"
-slug: /vision-real-backend
----
-
 # Vision: A Real Backend (Java)
 
 :::info[Vision — not yet implemented]
-This page is a design exploration for what version 0.1.0 of KeyCard may look 
+This page is a design exploration for what version 0.1.0 of KeyCard may look
 like
 :::
 

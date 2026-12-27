@@ -1,9 +1,3 @@
----
-title: API Reference
-sidebar_label: API Reference
-slug: /api-reference
----
-
 # API Reference (JavaScript)
 
 ## `createAction<T>(name?: T)`
@@ -147,7 +141,7 @@ const canPublish = resolveComplexCheck(policy, {
 
 `$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$has`, `$substr`,
 `$or`, `$and`, `$not`, `$always`, `$never`, `$field`, and plain field condition are all supported —
-see the language-agnostic [Condition Operators](/docs/condition-operators)
+see the language-agnostic [Condition Operators](../docs/condition-operators.md)
 reference for the full semantics.
 
 ## `KeycardConfig<TOperators>`
@@ -178,7 +172,7 @@ const policy = new Policy(policyDef, config);
   `Record<string, Action | Subject>` catalog: declared vocabulary,
   **additive** to whatever `PolicyBuilder.allow`/`.deny` actually used, or
   to `meta.actions`/`meta.subjects` already on a `PolicyDefinition` a
-  `Policy` is constructed from (see [Policy Definition](/docs/policy-definition)
+  `Policy` is constructed from (see [Policy Definition](../docs/policy-definition.md)
   for the catalog-enforcement behavior this widens). A dynamic (no-name)
   `createAction()`/`createSubject()` entry serializes as its key, which is
   how it gets a real, stable name; an entry created with an explicit name
@@ -214,7 +208,7 @@ reference a field whose name doesn't match the instance's own shape (a rename, a
 computed/derived value), or an instance that isn't a plain object. A field the
 mapper doesn't define still falls back to ordinary property access — and the
 one-level-deep restriction (see
-[Condition Operators](/docs/condition-operators#v1-supports-only-top-level-field-access))
+[Condition Operators](../docs/condition-operators.md#v1-supports-only-top-level-field-access))
 still applies to the resolved value.
 
 ```typescript
@@ -303,4 +297,4 @@ does this mapping for Express apps.
 
 - [SPEC.md](https://github.com/CptnFizzbin/keycard/blob/main/SPEC.md) — complete
   specification
-- [Guide](/docs/intro) — language-agnostic concepts
+- [Guide](../docs/intro.md) — language-agnostic concepts

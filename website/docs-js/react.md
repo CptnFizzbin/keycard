@@ -1,9 +1,3 @@
----
-title: React
-sidebar_label: React
-slug: /react
----
-
 # KeyCard for React
 
 [React](https://react.dev) bindings for a KeyCard [`Policy`](./api-reference.md):

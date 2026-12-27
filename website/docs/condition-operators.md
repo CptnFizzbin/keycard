@@ -1,9 +1,3 @@
----
-title: Condition Operators
-sidebar_label: Condition Operators
-slug: /condition-operators
----
-
 # Condition Operators
 
 A **condition** filters *which instances* of a subject a rule applies to. It's
@@ -79,7 +73,7 @@ host language's regex engine.
 A structurally invalid pattern (a stray `^` or `$` not at a boundary)
 evaluates to `false`. A `null`/`undefined` subject is an ordinary non-match, not
 an error. See
-the [spec](/spec/v0)
+the [spec](../spec/SPEC_V0.md)
 for the exact decomposition rules.
 
 ## Logical operators
@@ -163,5 +157,5 @@ applies: `Condition` here must not itself be a field condition.
 Implementations may support custom, application-defined operators (`$op`) in
 addition to the built-ins above — see each language guide's API reference for
 how to register one, and
-the [spec](/spec/v0)
+the [spec](../spec/SPEC_V0.md)
 for the requirements a custom operator must satisfy.
