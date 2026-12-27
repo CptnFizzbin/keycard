@@ -22,5 +22,6 @@ The site is served at `http://localhost:3000/`.
 yarn build
 ```
 
-The site is written to `build/`. The build fails on broken links. The `Website` workflow deploys it to GitHub Pages
+The site is written to `build/`. The build fails on a broken relative link to a page or image; links that start with `/`
+and `#anchors` are not checked. The `Website` workflow deploys it to GitHub Pages
 from `main`.
