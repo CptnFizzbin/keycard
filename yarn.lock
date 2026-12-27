@@ -421,9 +421,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cptn-fizzbin/codex-docs@npm:^0.1.0":
-  version: 0.1.0
-  resolution: "@cptn-fizzbin/codex-docs@npm:0.1.0"
+"@cptn-fizzbin/codex-docs@npm:^0.2.0":
+  version: 0.2.0
+  resolution: "@cptn-fizzbin/codex-docs@npm:0.2.0"
   dependencies:
     "@cptn-fizzbin/configly": "npm:^0.1.2"
     "@emotion/cache": "npm:^11.14.0"
@@ -437,6 +437,8 @@ __metadata:
     "@shikijs/rehype": "npm:^4.8.2"
     markdown-it: "npm:^15.2.1"
     markdown-it-anchor: "npm:^10.1.0"
+    mdast-util-directive: "npm:^3.2.1"
+    micromark-extension-directive: "npm:^4.0.0"
     remark-frontmatter: "npm:^5.0.0"
     remark-gfm: "npm:^4.0.1"
     shiki: "npm:^4.8.2"
@@ -452,7 +454,7 @@ __metadata:
     react-dom: ^19.0.0
   bin:
     codex: ./bin/codex.mjs
-  checksum: 10c0/0ab495d05ade2e6d9c4902dec89d2987b73d9848890dca9067f6930030c05b5f57f75c0948639c9fb7ec2251098a4b4992850c52afc97d6744de2086b5129efd
+  checksum: 10c0/d73c7d033a1b42dd8b4581286882904e8c8dc38016a9106770df5e54bacb55eba09eec936e95e7ab00d85c3d066363a58d1825996038c4914839ab74bd9316ec
   languageName: node
   linkType: hard
 
@@ -5103,6 +5105,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"mdast-util-directive@npm:^3.2.1":
+  version: 3.2.1
+  resolution: "mdast-util-directive@npm:3.2.1"
+  dependencies:
+    "@types/mdast": "npm:^4.0.0"
+    "@types/unist": "npm:^3.0.0"
+    ccount: "npm:^2.0.0"
+    devlop: "npm:^1.0.0"
+    mdast-util-from-markdown: "npm:^2.0.0"
+    mdast-util-to-markdown: "npm:^2.2.0"
+    micromark-util-character: "npm:^2.0.0"
+    parse-entities: "npm:^4.0.0"
+    stringify-entities: "npm:^4.0.0"
+  checksum: 10c0/e08ec45c24b57f6877542be258f0907735c9d09dbe884c3872e157ee7c7c0e89fab07cf87c60c014b46ee631df68492376cd2e6b442a24f5bce51772e3aeef0d
+  languageName: node
+  linkType: hard
+
 "mdast-util-find-and-replace@npm:^3.0.0":
   version: 3.0.5
   resolution: "mdast-util-find-and-replace@npm:3.0.5"
@@ -5316,7 +5335,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mdast-util-to-markdown@npm:^2.0.0":
+"mdast-util-to-markdown@npm:^2.0.0, mdast-util-to-markdown@npm:^2.2.0":
   version: 2.2.6
   resolution: "mdast-util-to-markdown@npm:2.2.6"
   dependencies:
@@ -5387,6 +5406,21 @@ __metadata:
     micromark-util-symbol: "npm:^2.0.0"
     micromark-util-types: "npm:^2.0.3"
   checksum: 10c0/19f0ff7113e0f836aa178e041ab8cc5011c70750ceee584979df990c6a3db08f35c8b34673d05ae6108fedfd9db80291f3d5b0367f3d355872b39a94b35c3d63
+  languageName: node
+  linkType: hard
+
+"micromark-extension-directive@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "micromark-extension-directive@npm:4.0.0"
+  dependencies:
+    devlop: "npm:^1.0.0"
+    micromark-factory-space: "npm:^2.0.0"
+    micromark-factory-whitespace: "npm:^2.0.0"
+    micromark-util-character: "npm:^2.0.0"
+    micromark-util-symbol: "npm:^2.0.0"
+    micromark-util-types: "npm:^2.0.0"
+    parse-entities: "npm:^4.0.0"
+  checksum: 10c0/b4aef0f44339543466ae186130a4514985837b6b12d0c155bd1162e740f631e58f0883a39d0c723206fa0ff53a9b579965c79116f902236f6f123c3340b5fefb
   languageName: node
   linkType: hard
 
@@ -7851,7 +7885,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "website@workspace:website"
   dependencies:
-    "@cptn-fizzbin/codex-docs": "npm:^0.1.0"
+    "@cptn-fizzbin/codex-docs": "npm:^0.2.0"
     "@emotion/react": "npm:^11.14.0"
     "@emotion/styled": "npm:^11.14.1"
     "@mui/material": "npm:^9.6.0"
