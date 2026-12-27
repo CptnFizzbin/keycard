@@ -29,12 +29,13 @@ Action Create = new Action("Create");
 Action Update = new Action("Update");
 Action Delete = new Action("Delete");
 
-Subject<Article> ArticleSubject = new Subject<>("Article");
+Subject<Article, ?> ArticleSubject = new Subject<>("Article");
 
 Policy policy = new PolicyBuilder()
   .allow(Create, ArticleSubject)
-  .allow(Update, ArticleSubject, Condition.field(Article::getOwnerId).eq(1))
-  .deny(Delete, ArticleSubject, Condition.field(Article::getStatus).ne("archived"))
+  .allow(Update, ArticleSubject, Condition.eq(Article::getOwnerId, 1))
+  .allow(Delete, ArticleSubject)
+  .deny(Delete, ArticleSubject, Condition.ne(Article::getStatus, "archived"))
   .build();
 
 if (policy.can(Create, ArticleSubject))
@@ -55,10 +56,11 @@ another language.
 
 ```yaml
 # policy.yaml
-version: 1.0
+version: "0.1"
 rules:
-  - [ allow, Create, Article ],
-  - [ allow, Update, Article, { ownerId: 1 } ],
+  - [ allow, Create, Article ]
+  - [ allow, Update, Article, { ownerId: 1 } ]
+  - [ allow, Delete, Article ]
   - [ deny, Delete, Article, { status: { $ne: archived } } ]
 ```
 
@@ -70,9 +72,9 @@ Read the `PolicyDefinition` into a `Policy` and quickly check permissions.
 
 ```typescript
 // policy.ts
-const res = await fetch("/api/user/me/policy.yaml")
+const res = await fetch("/api/user/me/policy.json")
 const policyDef = await res.json() as PolicyDefinition
-const policy = new Policy(policyDef);
+const policy = new Policy(policyDef)
 
 // check if user can create an article
 if (policy.can(Actions.Create, Subjects.Article)) {
@@ -85,5 +87,5 @@ if (policy.can(Actions.Update, Subjects.Article.wrap(article))) {
 }
 
 // throws if the user is not allowed to delete the article
-policy.require(Actions.Delete, Subjects.Article.wrap(article));
+policy.require(Actions.Delete, Subjects.Article.wrap(article))
 ```
